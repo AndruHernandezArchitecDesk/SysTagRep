@@ -55,20 +55,20 @@
 <!-- GRÁFICOS DE VENTAS LADO A LADO -->
 <HBox spacing="15">
 <!-- GRÁFICO DE VENTAS (BARRAS) -->
-<VBox spacing="5" HBox.hgrow="ALWAYS" style="-fx-background-color: #1a1a2e; -fx-border-color: #2d2d44; -fx-border-width: 1; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 14;">
+<VBox spacing="5" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
 <Label text="Gráfico de ventas (Últimos 30 días)" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
 <BarChart fx:id="chartVentas" animated="true" prefHeight="280" style="-fx-background-color: transparent; -fx-category-gap: 1; -fx-bar-gap: 0.5;">
 <xAxis>
-<CategoryAxis label="Fecha" style="-fx-tick-label-fill: #94a3b8;"/>
+<CategoryAxis label="Fecha" style="-fx-tick-label-fill: #475569;"/>
 </xAxis>
 <yAxis>
-<NumberAxis label="Valor ($)" autoRanging="true" style="-fx-tick-label-fill: #94a3b8;"/>
+<NumberAxis label="Valor ($)" autoRanging="true" style="-fx-tick-label-fill: #475569;"/>
 </yAxis>
 </BarChart>
 </VBox>
 
 <!-- ESTADÍSTICAS DE VENTAS (ÁREA VERDE) -->
-<VBox spacing="5" HBox.hgrow="ALWAYS" style="-fx-background-color: #1a1a2e; -fx-border-color: #2d2d44; -fx-border-width: 1; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 14;">
+<VBox spacing="5" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
 <Label text="Estadísticas de ventas" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
 <!-- Tarjetas de estadísticas -->
 <HBox spacing="10" alignment="CENTER">
@@ -93,10 +93,10 @@
 <!-- Gráfico de área verde -->
 <AreaChart fx:id="chartVentasArea" animated="true" prefHeight="280" style="-fx-background-color: transparent;">
 <xAxis>
-<CategoryAxis label="Mes" fx:id="xAxisArea" style="-fx-tick-label-fill: #94a3b8;"/>
+<CategoryAxis label="Mes" fx:id="xAxisArea" style="-fx-tick-label-fill: #475569;"/>
 </xAxis>
 <yAxis>
-<NumberAxis label="Valor ($)" fx:id="yAxisArea" autoRanging="true" style="-fx-tick-label-fill: #94a3b8;"/>
+<NumberAxis label="Valor ($)" fx:id="yAxisArea" autoRanging="true" style="-fx-tick-label-fill: #475569;"/>
 </yAxis>
 </AreaChart>
 </VBox>
@@ -105,20 +105,20 @@
 <!-- FILA INFERIOR: ANALITICA + DONA -->
 <HBox spacing="15">
 <!-- ANALITICA DE CLIENTES (LINEA) -->
-<VBox spacing="5" HBox.hgrow="ALWAYS" style="-fx-background-color: #1a1a2e; -fx-border-color: #2d2d44; -fx-border-width: 1; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 14;">
+<VBox spacing="5" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
 <Label text="Analítica de Clientes" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
 <LineChart fx:id="chartClientes" animated="true" prefHeight="280" style="-fx-background-color: transparent;">
 <xAxis>
-<CategoryAxis label="Periodo" fx:id="xAxisClientes" style="-fx-tick-label-fill: #94a3b8;"/>
+<CategoryAxis label="Periodo" fx:id="xAxisClientes" style="-fx-tick-label-fill: #475569;"/>
 </xAxis>
 <yAxis>
-<NumberAxis label="Cantidad de clientes" fx:id="yAxisClientes" autoRanging="true" style="-fx-tick-label-fill: #94a3b8;"/>
+<NumberAxis label="Cantidad de clientes" fx:id="yAxisClientes" autoRanging="true" style="-fx-tick-label-fill: #475569;"/>
 </yAxis>
 </LineChart>
 </VBox>
 
 <!-- DONA: DISTRIBUCION DE VENTAS POR FORMA DE PAGO -->
-<VBox spacing="5" HBox.hgrow="ALWAYS" style="-fx-background-color: #1a1a2e; -fx-border-color: #2d2d44; -fx-border-width: 1; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 14;">
+<VBox spacing="5" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
 <Label text="Ventas por forma de pago" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
 <StackPane fx:id="donutPane" VBox.vgrow="ALWAYS" maxWidth="Infinity" prefHeight="280" style="-fx-background-color: transparent;">
 <PieChart fx:id="donutFormaPago" animated="true" maxWidth="Infinity" maxHeight="Infinity" style="-fx-background-color: transparent;"/>

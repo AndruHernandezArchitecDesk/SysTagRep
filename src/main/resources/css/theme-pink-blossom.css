@@ -67,7 +67,7 @@
     -fx-border-color: -fx-border;
     -fx-text-fill: -fx-text-primary;
 }
-.text-field:focused, .combo-box:focused, .spinner:focused, .date-picker:focused, .text-area:focused {
+.text-field:focused, .combo-box:focused, .spinner:focused, .date-picker:focused {
     -fx-border-color: -fx-focus;
 }
 .label { -fx-text-fill: -fx-text-primary; }
@@ -117,3 +117,8 @@
 .perchero-bloque-ocupado { -fx-background-color: -fx-bg-card; -fx-border-color: -fx-accent-danger; }
 .estado-disponible { -fx-text-fill: -fx-accent-success; }
 .estado-ocupado { -fx-text-fill: -fx-accent-danger; }
+
+/* Dashboard: tarjetas de gráficos con el rosa del tema y transparencia */
+.dashboard-card {
+    -fx-background-color: rgba(252, 231, 243, 0.3);
+}
