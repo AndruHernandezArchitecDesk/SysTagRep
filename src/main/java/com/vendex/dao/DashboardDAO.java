@@ -40,4 +40,27 @@ public interface DashboardDAO {
 
     Map<String, Double> comprasPorDia(int ultimosDias);
 
+    /**
+     * Estadísticas de ventas mensuales: total, promedio, máximo y porcentaje de crecimiento.
+     * @return Map con claves: "total", "promedio", "maximo", "crecimientoPorcentaje"
+     */
+    Map<String, Double> estadisticasVentasMensuales(int ultimosMeses);
+
+    /**
+     * Ventas por mes para gráfico de área (últimos N meses).
+     * Clave: "YYYY-MM", Valor: total ventas del mes
+     */
+    Map<String, Double> ventasPorMes(int ultimosMeses);
+
+    /**
+     * Clientes acumulados por mes (crecimiento acumulado, únicos, sin duplicados).
+     * Clave: "YYYY-MM", Valor: total de clientes registrados hasta el cierre de ese mes.
+     */
+    Map<String, Double> clientesAcumuladosPorMes();
+
+    /**
+     * Ventas agrupadas por forma de pago.
+     * Clave: nombre forma de pago, Valor: monto total vendido.
+     */
+    Map<String, Double> ventasPorFormaPago();
 }

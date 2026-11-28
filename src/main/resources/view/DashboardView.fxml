@@ -1,10 +1,135 @@
-<?xml version="1.0" encoding="UTF-8"?> <?import javafx.scene.control.*?>
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.AreaChart?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.PieChart?>
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
-<ScrollPane fitToWidth="true" fitToHeight="true" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vendex.controller.DashboardController"> <VBox spacing="15" style="-fx-padding: 20"> <!-- HEADER CON FLECHA HACIA DASHBOARD 2 --> <HBox alignment="CENTER_LEFT" spacing="12"> <Button onAction="#irDashboard2" styleClass="btn-orden" style="-fx-min-width: 40; -fx-min-height: 36"> <graphic> <FontIcon iconLiteral="fas-arrow-right" iconSize="18"/> </graphic> </Button> <HBox alignment="CENTER" spacing="15"> <ImageView fx:id="imgLogo" fitWidth="80" preserveRatio="true"> <image> <Image url="@/img/LogoVendex.png"/> </image> </ImageView> <VBox alignment="CENTER_LEFT"> <Label fx:id="lblTitulo" text="VENDEX Repuestos Automotrices" style="-fx-font-size: 20px; -fx-font-weight: bold"/> <Label text="Resumen del día — Dashboard principal" style="-fx-font-size: 13px"/> </VBox> </HBox> </HBox> <Separator/> <!-- FILA KPIs --> <HBox spacing="15"> <VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="stat-card"> <Label styleClass="label-title" text="Ventas de hoy" style="-fx-font-size: 13px"/> <Label fx:id="lblVentasHoy" styleClass="label-value" text="0.00" /> </VBox> <VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="stat-card"> <Label styleClass="label-title" text="Facturas emitidas" style="-fx-font-size: 13px"/> <Label fx:id="lblFacturasEmitidas" styleClass="label-value" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold"/> </VBox> <VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="stat-card"> <Label styleClass="label-title" text="Productos vendidos" style="-fx-font-size: 13px"/> <Label fx:id="lblProductosVendidos" styleClass="label-value" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold"/> </VBox> <VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="stat-card"> <Label styleClass="label-title" text="Clientes atendidos" style="-fx-font-size: 13px"/> <Label fx:id="lblClientesAtendidos" styleClass="label-value" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold"/> </VBox> </HBox> <!-- GRÁFICO DE VENTAS --> <VBox spacing="5" styleClass="panel-claro"> <Label text="GRÁFICO DE VENTAS (Últimos 30 días)" style="-fx-font-size: 14px; -fx-font-weight: bold"/> <BarChart fx:id="chartVentas" animated="true" prefHeight="280"> <xAxis> <CategoryAxis label="Fecha"/> </xAxis> <yAxis> <NumberAxis label="Valor ($)" autoRanging="true"/> </yAxis> </BarChart> </VBox> <!-- PRODUCTOS CON STOCK BAJO --> <VBox spacing="8" styleClass="alert-box" style="-fx-border-radius: 8; -fx-padding: 12; -fx-background-radius: 8"> <Label text="Productos con stock bajo" style="-fx-font-size: 14px; -fx-font-weight: bold"/> <VBox fx:id="listaStockBajo" spacing="4"/> </VBox> </VBox>
+<ScrollPane fitToWidth="true" fitToHeight="true" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vendex.controller.DashboardController">
+<VBox spacing="15" style="-fx-padding: 20">
+<!-- HEADER CON FLECHA HACIA DASHBOARD 2 -->
+<HBox alignment="CENTER_LEFT" spacing="12">
+<Button onAction="#irDashboard2" styleClass="btn-orden" style="-fx-min-width: 40; -fx-min-height: 36">
+<graphic>
+<FontIcon iconLiteral="fas-arrow-right" iconSize="18"/>
+</graphic>
+</Button>
+<HBox alignment="CENTER" spacing="15">
+<ImageView fx:id="imgLogo" fitWidth="80" preserveRatio="true">
+<image>
+<Image url="@/img/LogoVendex.png"/>
+</image>
+</ImageView>
+<VBox alignment="CENTER_LEFT">
+<Label fx:id="lblTitulo" text="VENDEX Repuestos Automotrices" style="-fx-font-size: 20px; -fx-font-weight: bold"/>
+<Label text="Resumen del día — Dashboard principal" style="-fx-font-size: 13px"/>
+</VBox>
+</HBox>
+</HBox>
+<Separator/>
+<!-- FILA KPIs -->
+<HBox spacing="15">
+<VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="stat-card">
+<Label styleClass="label-title" text="Ventas de hoy" style="-fx-font-size: 13px"/>
+<Label fx:id="lblVentasHoy" styleClass="label-value" text="0.00" />
+</VBox>
+<VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="stat-card">
+<Label styleClass="label-title" text="Facturas emitidas" style="-fx-font-size: 13px"/>
+<Label fx:id="lblFacturasEmitidas" styleClass="label-value" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold"/>
+</VBox>
+<VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="stat-card">
+<Label styleClass="label-title" text="Productos vendidos" style="-fx-font-size: 13px"/>
+<Label fx:id="lblProductosVendidos" styleClass="label-value" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold"/>
+</VBox>
+<VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="stat-card">
+<Label styleClass="label-title" text="Clientes atendidos" style="-fx-font-size: 13px"/>
+<Label fx:id="lblClientesAtendidos" styleClass="label-value" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold"/>
+</VBox>
+</HBox>
+
+<!-- GRÁFICOS DE VENTAS LADO A LADO -->
+<HBox spacing="15">
+<!-- GRÁFICO DE VENTAS (BARRAS) -->
+<VBox spacing="5" HBox.hgrow="ALWAYS" style="-fx-background-color: #1a1a2e; -fx-border-color: #2d2d44; -fx-border-width: 1; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 14;">
+<Label text="Gráfico de ventas (Últimos 30 días)" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
+<BarChart fx:id="chartVentas" animated="true" prefHeight="280" style="-fx-background-color: transparent; -fx-category-gap: 1; -fx-bar-gap: 0.5;">
+<xAxis>
+<CategoryAxis label="Fecha" style="-fx-tick-label-fill: #94a3b8;"/>
+</xAxis>
+<yAxis>
+<NumberAxis label="Valor ($)" autoRanging="true" style="-fx-tick-label-fill: #94a3b8;"/>
+</yAxis>
+</BarChart>
+</VBox>
+
+<!-- ESTADÍSTICAS DE VENTAS (ÁREA VERDE) -->
+<VBox spacing="5" HBox.hgrow="ALWAYS" style="-fx-background-color: #1a1a2e; -fx-border-color: #2d2d44; -fx-border-width: 1; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 14;">
+<Label text="Estadísticas de ventas" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
+<!-- Tarjetas de estadísticas -->
+<HBox spacing="10" alignment="CENTER">
+<VBox spacing="2" alignment="CENTER" HBox.hgrow="ALWAYS" style="-fx-background-color: #16213e; -fx-background-radius: 6; -fx-padding: 10;">
+<Label fx:id="lblStatTotal" text="0.00" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #4ade80;"/>
+<Label text="Total Ventas" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+</VBox>
+<VBox spacing="2" alignment="CENTER" HBox.hgrow="ALWAYS" style="-fx-background-color: #16213e; -fx-background-radius: 6; -fx-padding: 10;">
+<Label fx:id="lblStatPromedio" text="0.00" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #60a5fa;"/>
+<Label text="Promedio Mensual" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+</VBox>
+<VBox spacing="2" alignment="CENTER" HBox.hgrow="ALWAYS" style="-fx-background-color: #16213e; -fx-background-radius: 6; -fx-padding: 10;">
+<Label fx:id="lblStatMaximo" text="0.00" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #fbbf24;"/>
+<Label text="Máximo Mensual" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+</VBox>
+<VBox spacing="2" alignment="CENTER" HBox.hgrow="ALWAYS" style="-fx-background-color: #16213e; -fx-background-radius: 6; -fx-padding: 10;">
+<Label fx:id="lblStatCrecimiento" text="0.0%" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #f87171;"/>
+<Label text="Crecimiento" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+</VBox>
+</HBox>
+
+<!-- Gráfico de área verde -->
+<AreaChart fx:id="chartVentasArea" animated="true" prefHeight="280" style="-fx-background-color: transparent;">
+<xAxis>
+<CategoryAxis label="Mes" fx:id="xAxisArea" style="-fx-tick-label-fill: #94a3b8;"/>
+</xAxis>
+<yAxis>
+<NumberAxis label="Valor ($)" fx:id="yAxisArea" autoRanging="true" style="-fx-tick-label-fill: #94a3b8;"/>
+</yAxis>
+</AreaChart>
+</VBox>
+</HBox>
+
+<!-- FILA INFERIOR: ANALITICA + DONA -->
+<HBox spacing="15">
+<!-- ANALITICA DE CLIENTES (LINEA) -->
+<VBox spacing="5" HBox.hgrow="ALWAYS" style="-fx-background-color: #1a1a2e; -fx-border-color: #2d2d44; -fx-border-width: 1; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 14;">
+<Label text="Analítica de Clientes" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
+<LineChart fx:id="chartClientes" animated="true" prefHeight="280" style="-fx-background-color: transparent;">
+<xAxis>
+<CategoryAxis label="Periodo" fx:id="xAxisClientes" style="-fx-tick-label-fill: #94a3b8;"/>
+</xAxis>
+<yAxis>
+<NumberAxis label="Cantidad de clientes" fx:id="yAxisClientes" autoRanging="true" style="-fx-tick-label-fill: #94a3b8;"/>
+</yAxis>
+</LineChart>
+</VBox>
+
+<!-- DONA: DISTRIBUCION DE VENTAS POR FORMA DE PAGO -->
+<VBox spacing="5" HBox.hgrow="ALWAYS" style="-fx-background-color: #1a1a2e; -fx-border-color: #2d2d44; -fx-border-width: 1; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 14;">
+<Label text="Ventas por forma de pago" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
+<StackPane fx:id="donutPane" VBox.vgrow="ALWAYS" maxWidth="Infinity" prefHeight="280" style="-fx-background-color: transparent;">
+<PieChart fx:id="donutFormaPago" animated="true" maxWidth="Infinity" maxHeight="Infinity" style="-fx-background-color: transparent;"/>
+</StackPane>
+</VBox>
+</HBox>
+
+<!-- PRODUCTOS CON STOCK BAJO -->
+<VBox spacing="8" styleClass="alert-box" style="-fx-border-radius: 8; -fx-padding: 12; -fx-background-radius: 8">
+<Label text="Productos con stock bajo" style="-fx-font-size: 14px; -fx-font-weight: bold"/>
+<VBox fx:id="listaStockBajo" spacing="4"/>
+</VBox>
+</VBox>
 </ScrollPane>

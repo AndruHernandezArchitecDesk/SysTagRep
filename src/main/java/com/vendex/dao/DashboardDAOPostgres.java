@@ -4,9 +4,8 @@ import com.vendex.config.DatabaseConnection;
 
 import java.sql.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 public class DashboardDAOPostgres implements DashboardDAO {
@@ -254,6 +253,173 @@ public class DashboardDAOPostgres implements DashboardDAO {
                 String dia = rs.getDate("dia").toLocalDate().toString();
                 double total = rs.getDouble("total_compras");
                 mapa.merge(dia, total, Double::sum);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return mapa;
+    }
+
+    /**
+     * Ventas por mes para gráfico de área (últimos N meses).
+     * Clave: "YYYY-MM", Valor: total ventas del mes (facturas - notas crédito)
+     */
+    @Override
+    public Map<String, Double> ventasPorMes(int ultimosMeses) {
+        Map<String, Double> mapa = new LinkedHashMap<>();
+        String sql = """
+            SELECT to_char(fecha, 'YYYY-MM') AS mes, SUM(total) AS total_mes
+            FROM factura_registro
+            WHERE fecha >= NOW() - (? || ' months')::INTERVAL
+            GROUP BY mes
+            ORDER BY mes ASC
+            """;
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, ultimosMeses);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                String mes = rs.getString("mes");
+                double total = rs.getDouble("total_mes");
+                mapa.put(mes, total);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        // Restar notas de crédito
+        Map<String, Double> nc = notasCreditoPorMes(ultimosMeses);
+        for (String k : nc.keySet()) {
+            mapa.merge(k, -nc.get(k), Double::sum);
+        }
+        return mapa;
+    }
+
+    /**
+     * Notas de crédito por mes para restar de las ventas.
+     */
+    private Map<String, Double> notasCreditoPorMes(int ultimosMeses) {
+        Map<String, Double> mapa = new LinkedHashMap<>();
+        String sql = """
+            SELECT to_char(fecha_emision, 'YYYY-MM') AS mes, SUM(valor_modificacion) AS total_mes
+            FROM nota_credito_registro
+            WHERE estado_sri = 'AUTORIZADA'
+              AND fecha_emision >= NOW() - (? || ' months')::INTERVAL
+            GROUP BY mes
+            ORDER BY mes ASC
+            """;
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, ultimosMeses);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                String mes = rs.getString("mes");
+                double total = rs.getDouble("total_mes");
+                mapa.put(mes, total);
+            }
+        } catch (SQLException e) {
+            // ignore si tabla no existe
+        }
+        return mapa;
+    }
+
+    /**
+     * Estadísticas de ventas mensuales: total, promedio, máximo y porcentaje de crecimiento.
+     * @return Map con claves: "total", "promedio", "maximo", "crecimientoPorcentaje"
+     */
+    @Override
+    public Map<String, Double> clientesAcumuladosPorMes() {
+        Map<String, Double> mapa = new LinkedHashMap<>();
+        String sql = """
+            SELECT mes, SUM(total_mes) OVER (ORDER BY mes ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS acumulado
+            FROM (
+              SELECT to_char(fecha_registro, 'YYYY-MM') AS mes, COUNT(DISTINCT id) AS total_mes
+              FROM cliente
+              WHERE fecha_registro IS NOT NULL
+              GROUP BY mes
+            ) t
+            ORDER BY mes
+            """;
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String mes = rs.getString("mes");
+                double acumulado = rs.getDouble("acumulado");
+                mapa.put(mes, acumulado);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return mapa;
+    }
+
+    /**
+     * Estadísticas de ventas mensuales: total, promedio, máximo y porcentaje de crecimiento.
+     * @return Map con claves: "total", "promedio", "maximo", "crecimientoPorcentaje"
+     */
+    @Override
+    public Map<String, Double> estadisticasVentasMensuales(int ultimosMeses) {
+        Map<String, Double> resultado = new LinkedHashMap<>();
+        Map<String, Double> ventasPorMes = ventasPorMes(ultimosMeses);
+
+        if (ventasPorMes.isEmpty()) {
+            resultado.put("total", 0.0);
+            resultado.put("promedio", 0.0);
+            resultado.put("maximo", 0.0);
+            resultado.put("crecimientoPorcentaje", 0.0);
+            return resultado;
+        }
+
+        double total = 0.0;
+        double maximo = Double.MIN_VALUE;
+        int count = 0;
+        Double primerMes = null;
+        Double ultimoMes = null;
+
+        for (Map.Entry<String, Double> entry : ventasPorMes.entrySet()) {
+            double valor = entry.getValue();
+            total += valor;
+            if (valor > maximo) maximo = valor;
+            count++;
+            if (primerMes == null) primerMes = valor;
+            ultimoMes = valor;
+        }
+
+        double promedio = count > 0 ? total / count : 0.0;
+        double crecimiento = 0.0;
+        if (primerMes != null && primerMes > 0 && ultimoMes != null) {
+            crecimiento = ((ultimoMes - primerMes) / primerMes) * 100.0;
+        }
+
+        resultado.put("total", total);
+        resultado.put("promedio", promedio);
+        resultado.put("maximo", maximo);
+        resultado.put("crecimientoPorcentaje", crecimiento);
+
+        return resultado;
+    }
+
+    /**
+     * Ventas agrupadas por forma de pago.
+     * Clave: nombre forma de pago, Valor: monto total vendido.
+     */
+    @Override
+    public Map<String, Double> ventasPorFormaPago() {
+        Map<String, Double> mapa = new LinkedHashMap<>();
+        String sql = """
+            SELECT forma_pago, SUM(total) AS total_forma
+            FROM factura_registro
+            WHERE forma_pago IS NOT NULL AND forma_pago != ''
+            GROUP BY forma_pago
+            ORDER BY total_forma DESC
+            """;
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String forma = rs.getString("forma_pago");
+                double total = rs.getDouble("total_forma");
+                mapa.put(forma, total);
             }
         } catch (SQLException e) {
             e.printStackTrace();
