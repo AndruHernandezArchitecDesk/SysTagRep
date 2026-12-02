@@ -582,10 +582,6 @@ public class IngresoMercaderiaController implements Initializable {
             }
         }
         BigDecimal costo = inv.getCostoSinIVA() != null ? inv.getCostoSinIVA() : BigDecimal.ZERO;
-        if (costo.signum() <= 0) {
-            new Alert(Alert.AlertType.WARNING, "El producto no tiene costo de compra registrado.").showAndWait();
-            return;
-        }
         BigDecimal precioVenta = inv.getPrecioVenta() != null && inv.getPrecioVenta().signum() > 0
                 ? inv.getPrecioVenta() : costo;
         FilaProducto fp = new FilaProducto(

@@ -115,8 +115,6 @@ public class MainApp extends Application {
             }
         }
 
-        avisarLicenciaPorVencer(stage);
-
         FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("/view/LoginView.fxml"));
         loginLoader.setControllerFactory(controllerFactory);
         Parent root = loginLoader.load();
@@ -128,6 +126,8 @@ public class MainApp extends Application {
         stage.setScene(scene);
         com.vendex.util.AmbientEffectManager.attach(scene);
         stage.show();
+
+        avisarLicenciaPorVencer(stage);
     }
 
     private void avisarLicenciaPorVencer(Stage owner) {

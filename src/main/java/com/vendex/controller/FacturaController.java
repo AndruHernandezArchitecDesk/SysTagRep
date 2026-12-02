@@ -516,10 +516,9 @@ public class FacturaController implements Initializable, DocumentoVendexi {
     private void validarCodigoTemporal(String codigo) {
         if (itemsDetalle.stream().anyMatch(d -> ProductoTemporalFactura.codigo(d.getCodigo()).equals(codigo)))
             throw new IllegalArgumentException("El código " + codigo + " ya está en la factura.");
-        int sucursalId = com.vendex.util.SesionActual.getSucursalId();
-        if (listaInventario.stream().anyMatch(i -> i.getSucursalId() == sucursalId
-                && ProductoTemporalFactura.codigo(i.getCodigo()).equals(codigo)))
-            throw new IllegalArgumentException("El código " + codigo + " ya existe. Use el buscador de inventario o un código nuevo.");
+        // Producto temporal es un código "fantasma": no debe validarse contra el inventario
+        // existente (ni siquiera si hay stock negativo o código 0). El usuario puede usar
+        // cualquier código al crear un producto temporal.
     }
 
     FacturaDetalle agregarTemporalFactura(String codigo, String descripcion, int cantidad, BigDecimal precio) {
