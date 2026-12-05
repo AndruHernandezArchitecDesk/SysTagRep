@@ -479,7 +479,7 @@ public class FacturaService {
      * antiguas emitidas con precio CON IVA incluido (subtotal = precio ÷ 1.15).
      * Se usa en regenerarRide para rederivar las líneas del RIDE con su convención.
      */
-    static boolean usaConvencionAntigua(BigDecimal subtotalGuardado, List<FacturaDetalle> detalles) {
+    public static boolean usaConvencionAntigua(BigDecimal subtotalGuardado, List<FacturaDetalle> detalles) {
         return subtotalGuardado != null
                 && subtotalGuardado.subtract(sumarBasesSinIva(detalles)).abs()
                         .compareTo(new BigDecimal("0.05")) > 0;

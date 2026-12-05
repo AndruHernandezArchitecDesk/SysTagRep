@@ -10,6 +10,7 @@ import com.vendex.offline.OfflineHelper;
 import com.vendex.offline.LocalOperationQueue;
 import com.vendex.offline.OperacionOffline;
 import com.vendex.offline.OfflineUI;
+import com.vendex.service.FacturaService;
 import com.vendex.service.NotaCreditoService;
 import com.vendex.service.VendexiSugerenciaService;
 import com.vendex.util.*;
@@ -82,6 +83,8 @@ public class NotaCreditoController implements Initializable, DocumentoVendexi {
     private final LogDAO logDAO;
 
     private final ObservableList<NotaCreditoService.DetalleNCInput> detallesNc = FXCollections.observableArrayList();
+    /** true si la factura seleccionada se emitió con precio CON IVA incluido (convención antigua). */
+    private boolean convencionAntiguaFactura = false;
     private String rutaP12 = ""; private String claveP12 = "";
     private ChatWidgetController vendexi;
 
@@ -128,6 +131,7 @@ public class NotaCreditoController implements Initializable, DocumentoVendexi {
                     FacturaRegistro fr = new FacturaRegistro();
                     fr.setId(rs.getInt("id")); fr.setCodigo(rs.getString("codigo")); fr.setNumComprobante(rs.getString("num_comprobante"));
                     fr.setClienteId(rs.getInt("cliente_id")); fr.setTotal(rs.getBigDecimal("total")); fr.setFecha(rs.getObject("fecha", LocalDateTime.class));
+                    fr.setSubtotal(rs.getBigDecimal("subtotal"));
                     fr.setClaveAcceso(rs.getString("clave_acceso")); fr.setEstadoSri(rs.getString("estado_sri_actual"));
                     try { fr.setNombreCliente(rs.getString("nombre_cliente")); } catch (Exception ignore) {}
                     facturas.add(fr);
@@ -160,8 +164,9 @@ public class NotaCreditoController implements Initializable, DocumentoVendexi {
 
     private void onFacturaSeleccionada(FacturaRegistro fr) {
         detallesNc.clear();
-        if (fr==null) { tblDetallesOrigen.setItems(FXCollections.observableArrayList()); lblCliente.setText(""); lblNumFactura.setText(""); lblTotalFactura.setText(""); lblSaldoDisponible.setText(""); calcularTotales(); return; }
+        if (fr==null) { tblDetallesOrigen.setItems(FXCollections.observableArrayList()); lblCliente.setText(""); lblNumFactura.setText(""); lblTotalFactura.setText(""); lblSaldoDisponible.setText(""); convencionAntiguaFactura = false; calcularTotales(); return; }
         List<FacturaDetalle> dets = facturaDetalleDAO.listarPorFacturaRegistroId(fr.getId());
+        convencionAntiguaFactura = FacturaService.usaConvencionAntigua(fr.getSubtotal(), dets);
         tblDetallesOrigen.setItems(FXCollections.observableArrayList(dets));
         Cliente cli = clienteDAO.obtenerPorId(fr.getClienteId());
         lblCliente.setText(cli!=null? cli.getNombre()+" ("+cli.getIdentificacion()+")":"");
@@ -190,7 +195,9 @@ public class NotaCreditoController implements Initializable, DocumentoVendexi {
     private void calcularTotales() {
         BigDecimal sub = BigDecimal.ZERO;
         for (var d: detallesNc) {
-            BigDecimal precioSinIva = com.vendex.util.ElectronicoUtil.precioSinIva2(d.precioUnitario);
+            BigDecimal precioSinIva = convencionAntiguaFactura
+                    ? com.vendex.util.ElectronicoUtil.precioSinIva2(d.precioUnitario)
+                    : com.vendex.util.ElectronicoUtil.precioNeto2(d.precioUnitario);
             sub = sub.add(com.vendex.util.ElectronicoUtil.netoLinea(d.cantidad, precioSinIva, BigDecimal.ZERO));
         }
         BigDecimal iva = sub.multiply(AppConstants.IVA_RATE).setScale(2, RoundingMode.HALF_UP);

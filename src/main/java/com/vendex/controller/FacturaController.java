@@ -162,9 +162,8 @@ public class FacturaController implements Initializable, DocumentoVendexi {
         iniciarTablaDetalle();
 
         tblInventarioBusqueda.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tblDetalle.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        aplicarPoliticaColumnasDetalle();
         SortTable.agregarBotones(tblInventarioBusqueda);
-        SortTable.agregarBotones(tblDetalle);
 
         cargarAmbiente();
         configurarProductoTemporal();
@@ -440,6 +439,22 @@ public class FacturaController implements Initializable, DocumentoVendexi {
         tblDetalle.setFixedCellSize(ALTURA_FILA_DETALLE);
         itemsDetalle.addListener((javafx.collections.ListChangeListener<FacturaDetalle>) c -> ajustarAlturaDetalle());
         ajustarAlturaDetalle();
+    }
+
+    /**
+     * Descripción absorbe todo el espacio horizontal restante de la tabla;
+     * las demás columnas quedan compactas a su ancho fijo. Así el detalle
+     * aprovecha el ancho completo sin dejar huecos.
+     */
+    private void aplicarPoliticaColumnasDetalle() {
+        tblDetalle.setColumnResizePolicy(rf -> {
+            double total = rf.getTable().getWidth();
+            if (total <= 0) return false;
+            double fijas = colCodigo.getWidth() + colCantidad.getWidth()
+                    + colPrecioUnitario.getWidth() + colPrecioTotal.getWidth() + colAcciones.getWidth();
+            colDescripcion.setPrefWidth(Math.max(200, total - fijas));
+            return true;
+        });
     }
 
     private static final double ALTURA_FILA_DETALLE = 26;

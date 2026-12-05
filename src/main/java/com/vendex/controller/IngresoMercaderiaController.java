@@ -492,7 +492,7 @@ public class IngresoMercaderiaController implements Initializable {
             BigDecimal iva = costo.multiply(new BigDecimal("0.15")).setScale(3, RoundingMode.HALF_UP);
             BigDecimal totalLinea = costo.add(iva).multiply(BigDecimal.valueOf(cant)).setScale(3, RoundingMode.HALF_UP);
             BigDecimal precioVenta = txtPrecioVenta.getText().isEmpty()
-                    ? costo.add(iva)
+                    ? costo
                     : new BigDecimal(txtPrecioVenta.getText().replace(",", "."));
 
             Grupo g = cmbGrupo.getValue();
@@ -1043,7 +1043,7 @@ public class IngresoMercaderiaController implements Initializable {
             BigDecimal costo = l.getCostoSinIVA() != null ? l.getCostoSinIVA() : BigDecimal.ZERO;
             BigDecimal iva = l.getIva() != null ? l.getIva() : BigDecimal.ZERO;
             BigDecimal precioVenta = l.getPrecioVenta() != null ? l.getPrecioVenta()
-                    : inv.getPrecioVenta() != null ? inv.getPrecioVenta() : costo.add(iva);
+                    : inv.getPrecioVenta() != null ? inv.getPrecioVenta() : costo;
             FilaProducto fp = new FilaProducto(
                     l.getCodigo() != null ? l.getCodigo() : "",
                     l.getCodigoManual() != null ? l.getCodigoManual() : "",
@@ -1235,13 +1235,19 @@ public class IngresoMercaderiaController implements Initializable {
         if (txtCostoSinIVA.getText().isEmpty()) return;
         try {
             BigDecimal costo = new BigDecimal(txtCostoSinIVA.getText().replace(",", "."));
-            BigDecimal iva = costo.multiply(new BigDecimal("0.15")).setScale(3, RoundingMode.HALF_UP);
             int margen = cmbGanancia.getValue() != null ? cmbGanancia.getValue() : 0;
-            BigDecimal totalConIVA = costo.add(iva);
-            BigDecimal precio = totalConIVA.add(totalConIVA.multiply(BigDecimal.valueOf(margen))
-                    .divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+            // El precio de venta es base SIN IVA: costo × (1 + margen/100).
+            // El IVA lo agrega la factura al emitir.
+            BigDecimal precio = calcularPrecioVentaBase(costo, margen);
             txtPrecioVenta.setText(redondearMostrar(precio).toPlainString());
         } catch (Exception ignored) {}
+    }
+
+    /** Precio de venta base sin IVA: costo × (1 + margen/100). El IVA lo suma la factura al emitir. */
+    static BigDecimal calcularPrecioVentaBase(BigDecimal costo, int margen) {
+        if (costo == null) return BigDecimal.ZERO;
+        return costo.add(costo.multiply(BigDecimal.valueOf(margen))
+                .divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
     }
 
     private void validarSoloNumeros(){

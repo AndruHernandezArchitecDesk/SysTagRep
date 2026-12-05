@@ -101,6 +101,13 @@ public class NotaCreditoService {
         boolean esPendiente = AppConstants.ESTADO_PENDIENTE.equals(factura.getEstadoSri()) || AppConstants.ESTADO_RECIBIDA.equals(factura.getEstadoSri()) || AppConstants.ESTADO_ERROR.equals(factura.getEstadoSri());
         if (!AppConstants.ESTADO_AUTORIZADO.equals(factura.getEstadoSri()) && !(esPendiente && com.vendex.util.SRIContingenciaConfig.isModoContingencia())) throw new IllegalStateException("Solo se permite NC sobre factura AUTORIZADA. Estado actual: " + factura.getEstadoSri() + (esPendiente ? " (habilitar modo contingencia para permitir sobre PENDIENTE)" : ""));
 
+        // Convención de la factura de origen: las facturas nuevas guardan el precio como
+        // base sin IVA (precioNeto2), las antiguas lo guardaban con IVA incluido
+        // (precioSinIva2). La NC debe acreditar con la misma convención para que el
+        // total acreditado coincida con lo que cobró la factura.
+        List<FacturaDetalle> detallesFactura = facturaDetalleDAO.listarPorFacturaRegistroId(facturaRegistroId);
+        boolean convencionAntigua = FacturaService.usaConvencionAntigua(factura.getSubtotal(), detallesFactura);
+
         // Validar saldo disponible
         BigDecimal totalFactura = factura.getTotal() != null ? factura.getTotal() : BigDecimal.ZERO;
         BigDecimal sumaPrevias = notaCreditoDAO.sumarValorModificacionPorFactura(facturaRegistroId, AppConstants.ESTADO_AUTORIZADO);
@@ -112,7 +119,7 @@ public class NotaCreditoService {
             // Fuente única: precio a 2 dec (el del XML) y neto = cant*precio2.
             // Antes el total salía del precio a 6 dec mientras el XML llevaba el de 2 dec:
             // con cantidad>=2 eso descuadraba 1 centavo y el SRI rechaza.
-            BigDecimal precioSinIva = ElectronicoUtil.precioSinIva2(in.precioUnitario);
+            BigDecimal precioSinIva = precioBaseParaNotaCredito(convencionAntigua, in.precioUnitario);
             BigDecimal totalSinIva = ElectronicoUtil.netoLinea(in.cantidad, precioSinIva, BigDecimal.ZERO);
             BigDecimal desc = in.descuento != null ? in.descuento : BigDecimal.ZERO;
             String descTxt = in.descripcion != null && in.descripcion.length() > AppConstants.MAX_DESCRIPCION_XML ? in.descripcion.substring(0, AppConstants.MAX_DESCRIPCION_XML) : in.descripcion;
@@ -239,6 +246,16 @@ public class NotaCreditoService {
         try { Files.write(Paths.get(rutaXML), xmlFirmado.getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { logDAO.guardar("NotaCreditoService","guardarXML", e.getMessage(), e); }
 
         return new ResultadoNotaCredito(claveAcceso, numComprobante, xmlFirmado, ambienteSri, codEstab, codPtoEmi, secuencialNC, fechaEmision, fechaEmisionDocSustento, numDocModificado, tipoIdComp, rutaPDF, rutaXML, subSinIva, iva, valorModificacion, motivo, tipoMotivo, reingresaStock, detallesParaXml, cliente, empresa, ncId);
+    }
+
+    /**
+     * Precio base (sin IVA) de una línea de NC según la convención de la factura de origen.
+     * Factura nueva: el precio ya es base. Factura antigua: el precio traía IVA incluido.
+     */
+    static BigDecimal precioBaseParaNotaCredito(boolean convencionAntigua, BigDecimal precioUnitario) {
+        return convencionAntigua
+                ? ElectronicoUtil.precioSinIva2(precioUnitario)
+                : ElectronicoUtil.precioNeto2(precioUnitario);
     }
 
     public SRIWebService.SRIResponse enviarYSolicitarAutorizacion(String ambienteSri, String xmlFirmado, String claveAcceso) {

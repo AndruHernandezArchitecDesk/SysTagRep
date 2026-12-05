@@ -121,4 +121,26 @@ public class NotaCreditoServiceTest {
                 service.emitirNotaCredito(10, List.of(), "", "DEVOLUCION", false, "PRUEBAS", "ruta", "clave", new java.io.File("/tmp"), 1)
         );
     }
+
+    @Test
+    void precioBaseParaNotaCredito_facturaNueva_noDivideYSumaIva() {
+        // Factura vigente: el precio ya es base sin IVA. 37.03 + 15% = 42.58.
+        BigDecimal base = NotaCreditoService.precioBaseParaNotaCredito(false, new BigDecimal("37.03"));
+        assertEquals(new BigDecimal("37.03"), base);
+        BigDecimal iva = base.multiply(com.vendex.util.AppConstants.IVA_RATE)
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+        assertEquals(new BigDecimal("5.55"), iva);
+        assertEquals(new BigDecimal("42.58"), base.add(iva).setScale(2, java.math.RoundingMode.HALF_UP));
+    }
+
+    @Test
+    void precioBaseParaNotaCredito_facturaAntigua_divideEntreIva() {
+        // Factura antigua: el precio traía IVA incluido. 37.03 ÷ 1.15 = 32.20; + 15% = 37.03.
+        BigDecimal base = NotaCreditoService.precioBaseParaNotaCredito(true, new BigDecimal("37.03"));
+        assertEquals(new BigDecimal("32.20"), base);
+        BigDecimal iva = base.multiply(com.vendex.util.AppConstants.IVA_RATE)
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+        assertEquals(new BigDecimal("4.83"), iva);
+        assertEquals(new BigDecimal("37.03"), base.add(iva).setScale(2, java.math.RoundingMode.HALF_UP));
+    }
 }

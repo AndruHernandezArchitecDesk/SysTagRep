@@ -85,14 +85,14 @@
                 <!-- TABLA DETALLE -->
                 <VBox spacing="2">
                     <Label text="DETALLE DE FACTURA" style="-fx-font-weight: bold"/>
-                    <TableView fx:id="tblDetalle" prefHeight="120">
+                    <TableView fx:id="tblDetalle" prefHeight="120" maxWidth="Infinity">
                         <columns>
-                            <TableColumn fx:id="colCodigo" text="Código" minWidth="100" prefWidth="120"/>
+                            <TableColumn fx:id="colCodigo" text="Código" minWidth="60" prefWidth="60" maxWidth="60"/>
                             <TableColumn fx:id="colDescripcion" text="Descripción" minWidth="200"/>
-                            <TableColumn fx:id="colCantidad" text="Cant." minWidth="70" prefWidth="80"/>
-                            <TableColumn fx:id="colPrecioUnitario" text="P. Unit" minWidth="90" prefWidth="110"/>
-                            <TableColumn fx:id="colPrecioTotal" text="Total" minWidth="90" prefWidth="110"/>
-                            <TableColumn fx:id="colAcciones" text="Eliminar" minWidth="70" prefWidth="80"/>
+                            <TableColumn fx:id="colCantidad" text="Cant." minWidth="40" prefWidth="40" maxWidth="40"/>
+                            <TableColumn fx:id="colPrecioUnitario" text="P. Unit" minWidth="55" prefWidth="55" maxWidth="55"/>
+                            <TableColumn fx:id="colPrecioTotal" text="Total" minWidth="55" prefWidth="55" maxWidth="55"/>
+                            <TableColumn fx:id="colAcciones" text="Elim." minWidth="50" prefWidth="50" maxWidth="50"/>
                         </columns>
                     </TableView>
                 </VBox>
