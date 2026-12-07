@@ -9,6 +9,13 @@ import java.util.List;
 
 public class UbicacionDetalleDAOPostgres implements UbicacionDetalleDAO {
 
+    // Orden natural por perchero, seccion y numero de lugar. No usa split_part(...)::int
+    // porque la seccion puede ser alfabetica ("B", "C"), lo que provocaba:
+    // invalid input syntax for type integer: "B".
+    private static final String ORDEN_UBICACION =
+            " ORDER BY p.nombre_perchero, p.seccion, "
+            + "substring(u.codigo_ubicacion from '[0-9]+$')::numeric, u.codigo_ubicacion";
+
     public void guardar(UbicacionDetalle u) {
         String sql = "INSERT INTO ubicacion(codigo_ubicacion, id_perchero, estado) VALUES (?, ?, ?)";
         try (Connection con = DatabaseConnection.getConnection();
@@ -81,8 +88,8 @@ public class UbicacionDetalleDAOPostgres implements UbicacionDetalleDAO {
                 + "JOIN inventario i ON i.id = u.id_producto "
                 + "LEFT JOIN grupo g ON g.id = i.grupo_id "
                 + "LEFT JOIN marca m ON m.id = i.marca_id "
-                + "WHERE u.estado = 'OCUPADO' AND u.id_producto IS NOT NULL "
-                + "ORDER BY split_part(u.codigo_ubicacion, '-', 1), split_part(u.codigo_ubicacion, '-', 2)::int, split_part(u.codigo_ubicacion, '-', 3)::int";
+                + "WHERE u.estado = 'OCUPADO' AND u.id_producto IS NOT NULL"
+                + ORDEN_UBICACION;
         try (Connection con = DatabaseConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             try (ResultSet rs = ps.executeQuery()) {
@@ -127,7 +134,7 @@ public class UbicacionDetalleDAOPostgres implements UbicacionDetalleDAO {
                 + "LEFT JOIN inventario i ON i.id = u.id_producto "
                 + "LEFT JOIN grupo g ON g.id = i.grupo_id "
                 + "LEFT JOIN marca m ON m.id = i.marca_id "
-                + "WHERE u.id_perchero = ? ORDER BY split_part(u.codigo_ubicacion, '-', 1), split_part(u.codigo_ubicacion, '-', 2)::int, split_part(u.codigo_ubicacion, '-', 3)::int";
+                + "WHERE u.id_perchero = ?" + ORDEN_UBICACION;
         try (Connection con = DatabaseConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idPerchero);
@@ -165,7 +172,7 @@ public class UbicacionDetalleDAOPostgres implements UbicacionDetalleDAO {
                 + "LEFT JOIN grupo g ON g.id = i.grupo_id "
                 + "LEFT JOIN marca m ON m.id = i.marca_id "
                 + "WHERE u.id_producto = ? AND u.estado = 'OCUPADO' "
-                + "ORDER BY split_part(u.codigo_ubicacion, '-', 1), split_part(u.codigo_ubicacion, '-', 2)::int, split_part(u.codigo_ubicacion, '-', 3)::int";
+                + ORDEN_UBICACION;
         try (Connection con = DatabaseConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idProducto);

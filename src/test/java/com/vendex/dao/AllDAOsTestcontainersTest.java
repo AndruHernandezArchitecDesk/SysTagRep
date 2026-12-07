@@ -11,7 +11,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -139,5 +141,33 @@ public class AllDAOsTestcontainersTest {
         assertNotNull(ctx.cuentaPorCobrarDAO);
         assertNotNull(ctx.vehiculoDAO);
         assertNotNull(ctx.inventarioVehiculoDAO);
+    }
+
+    @Test
+    void listarPorPerchero_seccionAlfabetica_ordenaSinError() throws Exception {
+        AppContext ctx = AppContext.getInstance();
+        int idPerchero;
+        try (Connection con = DatabaseConnection.getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery(
+                     "INSERT INTO perchero(nombre_perchero, seccion, cantidad_lugares, estado) "
+                     + "VALUES ('TEST-UBIC','B',12,true) RETURNING id")) {
+            rs.next();
+            idPerchero = rs.getInt(1);
+        }
+        try {
+            ctx.ubicacionDetalleDAO.generarUbicaciones(idPerchero, "TEST-UBIC-B", 12);
+            List<com.vendex.model.UbicacionDetalle> lugares = ctx.ubicacionDetalleDAO.listarPorPerchero(idPerchero);
+
+            assertEquals(12, lugares.size(), "Debe devolver los 12 lugares de la sección alfabética");
+            assertEquals("TEST-UBIC-B-1", lugares.get(0).getCodigoUbicacion());
+            assertEquals("TEST-UBIC-B-10", lugares.get(9).getCodigoUbicacion());
+            assertEquals("TEST-UBIC-B-12", lugares.get(11).getCodigoUbicacion());
+        } finally {
+            try (Connection con = DatabaseConnection.getConnection();
+                 Statement st = con.createStatement()) {
+                st.execute("DELETE FROM perchero WHERE nombre_perchero='TEST-UBIC'");
+            }
+        }
     }
 }
