@@ -716,6 +716,18 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(14)
+    void cargaUbicacionPercheroViewConBotonesReubicados() throws Exception {
+        Object controller = cargar("/view/UbicacionPercheroView.fxml");
+        assertNotNull(controller, "controller UbicacionPercheroController");
+        for (String campo : new String[]{"cmbPerchero", "btnNuevoPerchero", "btnEliminarPerchero", "btnNuevaSeccion"}) {
+            java.lang.reflect.Field f = controller.getClass().getDeclaredField(campo);
+            f.setAccessible(true);
+            assertNotNull(f.get(controller), campo + " cableado desde FXML");
+        }
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null
