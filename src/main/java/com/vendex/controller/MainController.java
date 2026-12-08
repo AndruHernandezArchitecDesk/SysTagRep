@@ -21,6 +21,7 @@ import com.vendex.util.UpperCaseTextFormatter;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -109,6 +110,9 @@ public class MainController implements Initializable {
     private VBox sidebarRoot;
 
     @FXML
+    private VBox navItemsBox;
+
+    @FXML
     private Button btnToggleSidebar;
 
     @FXML
@@ -142,6 +146,7 @@ public class MainController implements Initializable {
     private boolean cerrarVentanasPorSesion;
     private boolean sidebarExpandido = true;
     private static final String KEY_SIDEBAR = "sidebar.collapsed";
+    private static final String KEY_GRUPO_PREFIX = "sidebar.grupo.";
     private static final double SIDEBAR_ANCHO_ABIERTO = 220;
     private static final double SIDEBAR_ANCHO_CERRADO = 0;
 
@@ -164,6 +169,7 @@ public class MainController implements Initializable {
         Preferences prefs = Preferences.userRoot().node("/com/tag/vendex");
         sidebarExpandido = !prefs.getBoolean(KEY_SIDEBAR, false);
         aplicarEstadoSidebar();
+        aplicarEstadoGruposSidebar();
         configurarAccesosDirectos();
     }
 
@@ -530,19 +536,79 @@ public class MainController implements Initializable {
     }
     private void aplicarEstadoSidebar() {
         if (sidebarRoot == null) return;
-        if (sidebarExpandido) {
-            sidebarRoot.setVisible(true);
-            sidebarRoot.setManaged(true);
-            sidebarRoot.setPrefWidth(220);
-            sidebarRoot.setMinWidth(220);
-            sidebarRoot.setMaxWidth(220);
-        } else {
-            sidebarRoot.setVisible(false);
-            sidebarRoot.setManaged(false);
-            sidebarRoot.setPrefWidth(0);
-            sidebarRoot.setMinWidth(0);
-            sidebarRoot.setMaxWidth(0);
+        double ancho = sidebarExpandido ? SIDEBAR_ANCHO_ABIERTO : SIDEBAR_ANCHO_CERRADO;
+        sidebarRoot.setVisible(sidebarExpandido);
+        sidebarRoot.setManaged(sidebarExpandido);
+        sidebarRoot.setPrefWidth(ancho);
+        sidebarRoot.setMinWidth(ancho);
+        sidebarRoot.setMaxWidth(ancho);
+    }
+
+    // ========== GRUPOS DEL MENÚ LATERAL (acordeón) ==========
+
+    private void aplicarEstadoGruposSidebar() {
+        if (navItemsBox == null) return;
+        Preferences prefs = Preferences.userRoot().node("/com/tag/vendex");
+        for (Node nodo : navItemsBox.getChildren()) {
+            if (!(nodo instanceof VBox grupo) || !grupo.getStyleClass().contains("nav-group-vbox")) continue;
+            VBox items = buscarItemsGrupo(grupo);
+            if (items == null || items.getId() == null) continue;
+            // Sin preferencia guardada el grupo nace colapsado.
+            boolean colapsado = prefs.getBoolean(KEY_GRUPO_PREFIX + items.getId(), true);
+            aplicarGrupoColapsado(items, buscarChevronGrupo(grupo), colapsado);
         }
+    }
+
+    @FXML
+    private void toggleGrupo(ActionEvent evento) {
+        if (!(evento.getSource() instanceof Button chevron)) return;
+        VBox grupo = grupoDeChevron(chevron);
+        VBox items = grupo == null ? null : buscarItemsGrupo(grupo);
+        if (items == null || items.getId() == null) return;
+        boolean colapsado = items.isVisible(); // visible = expandido, por lo tanto ahora se colapsa
+        Preferences.userRoot().node("/com/tag/vendex")
+                .putBoolean(KEY_GRUPO_PREFIX + items.getId(), colapsado);
+        aplicarGrupoColapsado(items, chevron, colapsado);
+    }
+
+    /** Muestra u oculta los ítems de un grupo y orienta su chevron. */
+    static void aplicarGrupoColapsado(VBox items, Button chevron, boolean colapsado) {
+        if (items != null) {
+            items.setVisible(!colapsado);
+            items.setManaged(!colapsado);
+        }
+        if (chevron != null) {
+            if (chevron.getGraphic() instanceof FontIcon icono) {
+                icono.setIconLiteral(colapsado ? "fas-chevron-down" : "fas-chevron-up");
+            }
+            String texto = colapsado ? "Expandir grupo" : "Contraer grupo";
+            if (chevron.getTooltip() == null) chevron.setTooltip(new Tooltip(texto));
+            else chevron.getTooltip().setText(texto);
+        }
+    }
+
+    private static VBox buscarItemsGrupo(VBox grupo) {
+        for (Node hijo : grupo.getChildren()) {
+            if (hijo instanceof VBox items && items.getStyleClass().contains("nav-group-items")) return items;
+        }
+        return null;
+    }
+
+    private static Button buscarChevronGrupo(VBox grupo) {
+        for (Node hijo : grupo.getChildren()) {
+            if (hijo instanceof HBox cabecera) {
+                for (Node sub : cabecera.getChildren()) {
+                    if (sub instanceof Button b && b.getStyleClass().contains("nav-collapse-btn")) return b;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static VBox grupoDeChevron(Button chevron) {
+        Node padre = chevron.getParent();
+        if (padre instanceof HBox) padre = padre.getParent();
+        return padre instanceof VBox grupo ? grupo : null;
     }
 
     // ========== ACCESOS DIRECTOS (sidebar -> barra superior, por usuario) ==========

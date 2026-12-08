@@ -119,6 +119,29 @@ class FxmlSmokeTest {
             java.lang.reflect.Field asistente = controller.getClass().getDeclaredField("asistenteController");
             asistente.setAccessible(true);
             assertNotNull(asistente.get(controller), "asistente único inyectado desde fx:include");
+
+            java.lang.reflect.Field navItems = controller.getClass().getDeclaredField("navItemsBox");
+            navItems.setAccessible(true);
+            javafx.scene.layout.VBox cajaItems = (javafx.scene.layout.VBox) navItems.get(controller);
+            assertNotNull(cajaItems, "campo navItemsBox cableado desde FXML");
+            long grupos = cajaItems.getChildren().stream()
+                    .filter(n -> n instanceof javafx.scene.layout.VBox v && v.getStyleClass().contains("nav-group-vbox"))
+                    .count();
+            org.junit.jupiter.api.Assertions.assertEquals(6, grupos, "grupos colapsables del sidebar");
+            long items = cajaItems.getChildren().stream()
+                    .filter(n -> n instanceof javafx.scene.layout.VBox v && v.getStyleClass().contains("nav-group-vbox"))
+                    .flatMap(n -> ((javafx.scene.layout.VBox) n).getChildren().stream())
+                    .filter(n -> n instanceof javafx.scene.layout.VBox v && v.getStyleClass().contains("nav-group-items"))
+                    .count();
+            org.junit.jupiter.api.Assertions.assertEquals(6, items, "contenedor de ítems por grupo");
+            long chevrons = cajaItems.getChildren().stream()
+                    .filter(n -> n instanceof javafx.scene.layout.VBox v && v.getStyleClass().contains("nav-group-vbox"))
+                    .flatMap(n -> ((javafx.scene.layout.VBox) n).getChildren().stream())
+                    .filter(n -> n instanceof javafx.scene.layout.HBox)
+                    .flatMap(n -> ((javafx.scene.layout.HBox) n).getChildren().stream())
+                    .filter(n -> n instanceof javafx.scene.control.Button b && b.getStyleClass().contains("nav-collapse-btn"))
+                    .count();
+            org.junit.jupiter.api.Assertions.assertEquals(6, chevrons, "chevron por grupo");
         } finally {
             com.vendex.util.SesionActual.cerrar();
         }
@@ -136,13 +159,36 @@ class FxmlSmokeTest {
         javafx.scene.control.Button noArrastrable = new javafx.scene.control.Button("Cerrar Sesión");
         noArrastrable.getStyleClass().add("nav-item");
         javafx.scene.control.Button sinEstilo = new javafx.scene.control.Button("Facturas de Venta");
+        javafx.scene.control.Button chevron = new javafx.scene.control.Button();
+        chevron.getStyleClass().add("nav-collapse-btn");
         javafx.scene.layout.VBox anidado = new javafx.scene.layout.VBox(grupo, noArrastrable);
-        raiz.getChildren().addAll(arrastrable, sinEstilo, anidado);
+        raiz.getChildren().addAll(arrastrable, sinEstilo, chevron, anidado);
         java.util.List<javafx.scene.control.Button> botones =
                 MainController.recolectarBotonesSidebar(raiz);
         org.junit.jupiter.api.Assertions.assertEquals(2, botones.size(), "solo arrastrables con estilo");
         org.junit.jupiter.api.Assertions.assertTrue(botones.contains(arrastrable));
         org.junit.jupiter.api.Assertions.assertTrue(botones.contains(grupo));
+    }
+
+    @Test
+    @Order(9)
+    void aplicaEstadoDeGrupoColapsadoSobreNodosSinteticos() {
+        javafx.scene.layout.VBox items = new javafx.scene.layout.VBox();
+        items.setId("grupoDemo");
+        javafx.scene.control.Button chevron = new javafx.scene.control.Button();
+        chevron.setGraphic(new org.kordamp.ikonli.javafx.FontIcon("fas-chevron-up"));
+
+        MainController.aplicarGrupoColapsado(items, chevron, true);
+        org.junit.jupiter.api.Assertions.assertFalse(items.isVisible(), "ítems ocultos al colapsar");
+        org.junit.jupiter.api.Assertions.assertFalse(items.isManaged(), "ítems no reservan espacio al colapsar");
+        org.junit.jupiter.api.Assertions.assertEquals("fas-chevron-down",
+                ((org.kordamp.ikonli.javafx.FontIcon) chevron.getGraphic()).getIconLiteral());
+
+        MainController.aplicarGrupoColapsado(items, chevron, false);
+        org.junit.jupiter.api.Assertions.assertTrue(items.isVisible(), "ítems visibles al expandir");
+        org.junit.jupiter.api.Assertions.assertTrue(items.isManaged(), "ítems reservan espacio al expandir");
+        org.junit.jupiter.api.Assertions.assertEquals("fas-chevron-up",
+                ((org.kordamp.ikonli.javafx.FontIcon) chevron.getGraphic()).getIconLiteral());
     }
 
     @Test

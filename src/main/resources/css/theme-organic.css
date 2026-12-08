@@ -527,18 +527,6 @@
     -fx-icon-color: #0F766E;
 }
 
-.sidebar:collapsed .nav-group,
-.sidebar:collapsed .nav-group-vbox {
-    -fx-padding: 0;
-    
-    
-}
-
-.sidebar:collapsed .nav-item .text,
-.sidebar:collapsed .nav-group .text {
-    -fx-display: none;
-}
-
 /* ========== BARRA DE ACCESOS RÁPIDOS ========== */
 .quick-access-bar {
     -fx-padding: 0 8 0 4;

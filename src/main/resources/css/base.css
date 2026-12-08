@@ -77,6 +77,26 @@
     -fx-min-width: 24;
 }
 
+/* Acordeón del menú lateral: cabecera de grupo + chevron para contraer/expandir. */
+.nav-group-header {
+    -fx-background-color: transparent;
+}
+
+.nav-collapse-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-cursor: hand;
+}
+
+.nav-collapse-btn:hover {
+    -fx-background-color: -fx-bg-card-alt;
+}
+
+.nav-collapse-btn .font-icon {
+    -fx-icon-color: -fx-text-secondary;
+}
+
 .alert-box {
     -fx-background-radius: 14;
     -fx-border-radius: 14;

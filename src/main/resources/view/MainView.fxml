@@ -89,7 +89,7 @@
 
             <!-- Items del menú -->
             <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
-                <VBox spacing="0">
+                <VBox fx:id="navItemsBox" spacing="0">
                     <!-- Dashboard -->
                     <Button text="Dashboard" onAction="#irHome" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 12 10 12;">
                         <graphic>
@@ -100,125 +100,155 @@
 
                     <!-- Comprobantes -->
                     <VBox spacing="0" styleClass="nav-group-vbox">
-                        <Button text="Comprobantes" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 12 4 12; -fx-font-weight: bold;" onAction="#irNotaVenta">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-file-invoice" iconSize="16"/>
-                            </graphic>
-                        </Button>
-                        <Button text="Ingreso de Facturas" onAction="#irIngresoFactura" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-arrow-down" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Registro de facturas de compra/ingreso de mercadería desde proveedores"/></tooltip>
-                        </Button>
-                        <Button text="Compras Registradas" onAction="#irFacturasIngresadas" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-list" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Listado y consulta de facturas de compra ya registradas en el sistema"/></tooltip>
-                        </Button>
-                        <Button text="Proformas" onAction="#irNotaVenta" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-file-alt" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Emisión de proformas/comprobantes de venta a clientes"/></tooltip>
-                        </Button>
-                        <Button text="Facturas de Venta" onAction="#irFactura" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-file-invoice-dollar" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Emisión de facturas electrónicas de venta"/></tooltip>
-                        </Button>
-                        <Button text="Notas de Crédito" onAction="#irNotaCredito" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-undo" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Emisión de notas de crédito para devoluciones o ajustes"/></tooltip>
-                        </Button>
-                        <Button text="Notas de Débito" onAction="#irNotaDebito" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-redo" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Emisión de notas de débito para recargos o ajustes"/></tooltip>
-                        </Button>
-                        <Button text="Guías de Remisión" onAction="#irGuiaRemision" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-truck" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Generación y gestión de guías de remisión de transporte"/></tooltip>
-                        </Button>
-                        <Button text="Retenciones" onAction="#irRetencion" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-percentage" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Emisión y gestión de retenciones de impuestos"/></tooltip>
-                        </Button>
-                        <Button text="Seguimiento SRI" onAction="#irSeguimientoSri" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-satellite-dish" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Consulta del estado de autorización de comprobantes en el SRI"/></tooltip>
-                        </Button>
-                        <Button text="Reporte de Ventas" onAction="#irComprobanteVentaReporte" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-clipboard-list" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Reporte y listado de comprobantes de venta emitidos"/></tooltip>
-                        </Button>
+                        <HBox alignment="CENTER_LEFT" spacing="0" styleClass="nav-group-header">
+                            <Button text="Comprobantes" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irNotaVenta">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-file-invoice" iconSize="16"/>
+                                </graphic>
+                            </Button>
+                            <Button styleClass="nav-collapse-btn" onAction="#toggleGrupo" style="-fx-padding: 10 12 4 8;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-chevron-down" iconSize="12"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Expandir o contraer Comprobantes"/></tooltip>
+                            </Button>
+                        </HBox>
+                        <VBox fx:id="grupoComprobantes" spacing="0" styleClass="nav-group-items" visible="false" managed="false">
+                            <Button text="Ingreso de Facturas" onAction="#irIngresoFactura" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-arrow-down" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Registro de facturas de compra/ingreso de mercadería desde proveedores"/></tooltip>
+                            </Button>
+                            <Button text="Compras Registradas" onAction="#irFacturasIngresadas" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-list" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Listado y consulta de facturas de compra ya registradas en el sistema"/></tooltip>
+                            </Button>
+                            <Button text="Proformas" onAction="#irNotaVenta" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-file-alt" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Emisión de proformas/comprobantes de venta a clientes"/></tooltip>
+                            </Button>
+                            <Button text="Facturas de Venta" onAction="#irFactura" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-file-invoice-dollar" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Emisión de facturas electrónicas de venta"/></tooltip>
+                            </Button>
+                            <Button text="Notas de Crédito" onAction="#irNotaCredito" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-undo" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Emisión de notas de crédito para devoluciones o ajustes"/></tooltip>
+                            </Button>
+                            <Button text="Notas de Débito" onAction="#irNotaDebito" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-redo" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Emisión de notas de débito para recargos o ajustes"/></tooltip>
+                            </Button>
+                            <Button text="Guías de Remisión" onAction="#irGuiaRemision" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-truck" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Generación y gestión de guías de remisión de transporte"/></tooltip>
+                            </Button>
+                            <Button text="Retenciones" onAction="#irRetencion" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-percentage" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Emisión y gestión de retenciones de impuestos"/></tooltip>
+                            </Button>
+                            <Button text="Seguimiento SRI" onAction="#irSeguimientoSri" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-satellite-dish" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Consulta del estado de autorización de comprobantes en el SRI"/></tooltip>
+                            </Button>
+                            <Button text="Reporte de Ventas" onAction="#irComprobanteVentaReporte" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-clipboard-list" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Reporte y listado de comprobantes de venta emitidos"/></tooltip>
+                            </Button>
+                        </VBox>
                     </VBox>
 
                     <!-- Inventario -->
                     <VBox spacing="0" styleClass="nav-group-vbox">
-                        <Button text="Inventario" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 12 4 12; -fx-font-weight: bold;" onAction="#irInventario">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-boxes" iconSize="16"/>
-                            </graphic>
-                        </Button>
-                        <Button text="Ubicaciones" onAction="#irUbicacionPerchero" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-map-marker-alt" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Gestión física de ubicaciones en percheros/estanterías del depósito"/></tooltip>
-                        </Button>
-                        <Button text="Productos" onAction="#irInventario" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-box" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Ingreso, edición, baja y consulta de productos en inventario"/></tooltip>
-                        </Button>
-                        <Button text="Stock" onAction="#irGestionStock" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-chart-bar" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Control de stock mínimo, alertas de reposición y movimientos"/></tooltip>
-                        </Button>
+                        <HBox alignment="CENTER_LEFT" spacing="0" styleClass="nav-group-header">
+                            <Button text="Inventario" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irInventario">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-boxes" iconSize="16"/>
+                                </graphic>
+                            </Button>
+                            <Button styleClass="nav-collapse-btn" onAction="#toggleGrupo" style="-fx-padding: 10 12 4 8;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-chevron-down" iconSize="12"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Expandir o contraer Inventario"/></tooltip>
+                            </Button>
+                        </HBox>
+                        <VBox fx:id="grupoInventario" spacing="0" styleClass="nav-group-items" visible="false" managed="false">
+                            <Button text="Ubicaciones" onAction="#irUbicacionPerchero" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-map-marker-alt" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Gestión física de ubicaciones en percheros/estanterías del depósito"/></tooltip>
+                            </Button>
+                            <Button text="Productos" onAction="#irInventario" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-box" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Ingreso, edición, baja y consulta de productos en inventario"/></tooltip>
+                            </Button>
+                            <Button text="Stock" onAction="#irGestionStock" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-chart-bar" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Control de stock mínimo, alertas de reposición y movimientos"/></tooltip>
+                            </Button>
+                        </VBox>
                     </VBox>
 
                     <!-- Crédito -->
                     <VBox spacing="0" styleClass="nav-group-vbox">
-                        <Button text="Crédito" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 12 4 12; -fx-font-weight: bold;" onAction="#irPorCobrar">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-hand-holding-usd" iconSize="16"/>
-                            </graphic>
-                        </Button>
-                        <Button text="Cuentas por Cobrar" onAction="#irPorCobrar" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-users" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Gestión de cuentas corrientes de clientes y seguimiento de pagos"/></tooltip>
-                        </Button>
-                        <Button text="Cuentas por Pagar" onAction="#irPorPagar" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-store" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Gestión de cuentas corrientes con proveedores y fechas de pago"/></tooltip>
-                        </Button>
-                        <Button text="Préstamos" onAction="#irPrestamos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-university" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Préstamos bancarios: cuotas, abonos desde caja y metas de venta"/></tooltip>
-                        </Button>
+                        <HBox alignment="CENTER_LEFT" spacing="0" styleClass="nav-group-header">
+                            <Button text="Crédito" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irPorCobrar">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-hand-holding-usd" iconSize="16"/>
+                                </graphic>
+                            </Button>
+                            <Button styleClass="nav-collapse-btn" onAction="#toggleGrupo" style="-fx-padding: 10 12 4 8;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-chevron-down" iconSize="12"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Expandir o contraer Crédito"/></tooltip>
+                            </Button>
+                        </HBox>
+                        <VBox fx:id="grupoCredito" spacing="0" styleClass="nav-group-items" visible="false" managed="false">
+                            <Button text="Cuentas por Cobrar" onAction="#irPorCobrar" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-users" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Gestión de cuentas corrientes de clientes y seguimiento de pagos"/></tooltip>
+                            </Button>
+                            <Button text="Cuentas por Pagar" onAction="#irPorPagar" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-store" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Gestión de cuentas corrientes con proveedores y fechas de pago"/></tooltip>
+                            </Button>
+                            <Button text="Préstamos" onAction="#irPrestamos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-university" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Préstamos bancarios: cuotas, abonos desde caja y metas de venta"/></tooltip>
+                            </Button>
+                        </VBox>
                     </VBox>
 
                     <!-- Caja -->
@@ -231,29 +261,39 @@
 
                     <!-- Historial -->
                     <VBox spacing="0" styleClass="nav-group-vbox">
-                        <Button text="Historial" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 12 4 12; -fx-font-weight: bold;" onAction="#irHistorialVentas">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-history" iconSize="16"/>
-                            </graphic>
-                        </Button>
-                        <Button text="Historial de Productos" onAction="#irHistorialProductos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-box-open" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Historial de movimientos, precios y modificaciones de productos"/></tooltip>
-                        </Button>
-                        <Button text="Historial de Ventas" onAction="#irHistorialVentas" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-shopping-cart" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Registro histórico de ventas y comprobantes emitidos"/></tooltip>
-                        </Button>
-                        <Button text="Historial de Compras" onAction="#irHistorialCompras" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-truck-loading" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Registro histórico de compras y facturas de ingreso"/></tooltip>
-                        </Button>
+                        <HBox alignment="CENTER_LEFT" spacing="0" styleClass="nav-group-header">
+                            <Button text="Historial" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irHistorialVentas">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-history" iconSize="16"/>
+                                </graphic>
+                            </Button>
+                            <Button styleClass="nav-collapse-btn" onAction="#toggleGrupo" style="-fx-padding: 10 12 4 8;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-chevron-down" iconSize="12"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Expandir o contraer Historial"/></tooltip>
+                            </Button>
+                        </HBox>
+                        <VBox fx:id="grupoHistorial" spacing="0" styleClass="nav-group-items" visible="false" managed="false">
+                            <Button text="Historial de Productos" onAction="#irHistorialProductos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-box-open" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Historial de movimientos, precios y modificaciones de productos"/></tooltip>
+                            </Button>
+                            <Button text="Historial de Ventas" onAction="#irHistorialVentas" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-shopping-cart" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Registro histórico de ventas y comprobantes emitidos"/></tooltip>
+                            </Button>
+                            <Button text="Historial de Compras" onAction="#irHistorialCompras" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-truck-loading" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Registro histórico de compras y facturas de ingreso"/></tooltip>
+                            </Button>
+                        </VBox>
                     </VBox>
 
                     <!-- Alertas -->
@@ -266,115 +306,135 @@
 
                     <!-- Administración -->
                     <VBox spacing="0" styleClass="nav-group-vbox">
-                        <Button text="Administración" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 12 4 12; -fx-font-weight: bold;" onAction="#irClientes">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-cogs" iconSize="16"/>
-                            </graphic>
-                        </Button>
-                        <Button text="Mi Empresa" onAction="#irMiEmpresa" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-building" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Datos de la empresa, RUC, obligado a llevar contabilidad, agente de retención y logo"/></tooltip>
-                        </Button>
-                        <Button text="Marca de agua PDF" onAction="#irMarcaAgua" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic><FontIcon iconLiteral="fas-stamp" iconSize="14"/></graphic>
-                            <tooltip><Tooltip text="Activa y configura el logo como marca de agua en facturas y proformas PDF"/></tooltip>
-                        </Button>
-                        <Button text="Clientes" onAction="#irClientes" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-user-friends" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Alta, baja, modificación y consulta de clientes"/></tooltip>
-                        </Button>
-                        <Button text="Usuarios" onAction="#irUsuarios" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-user-shield" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Administración de usuarios del sistema y credenciales"/></tooltip>
-                        </Button>
-                        <Button text="Roles y Permisos" onAction="#irGestionRoles" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-key" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Definición de roles, permisos y accesos por perfil"/></tooltip>
-                        </Button>
-                        <Button text="Proveedores" onAction="#irProveedores" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-truck" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Alta, baja, modificación y consulta de proveedores"/></tooltip>
-                        </Button>
-                        <Button text="Códigos" onAction="#irCodigos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-barcode" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Administración de códigos auxiliares del sistema"/></tooltip>
-                        </Button>
-                        <Button text="Grupos" onAction="#irGrupos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-layer-group" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Administración de grupos de productos"/></tooltip>
-                        </Button>
-                        <Button text="Marcas" onAction="#irMarcas" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-tag" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Administración de marcas de productos"/></tooltip>
-                        </Button>
-                        <Button text="Numeración" onAction="#irNumeracion" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-sort-numeric-up" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Configuración de secuencias y numeración de comprobantes"/></tooltip>
-                        </Button>
-                        <Button text="Firma Electrónica" onAction="#irFirma" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-certificate" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Administración del certificado de firma electrónica"/></tooltip>
-                        </Button>
-                        <Button text="Correo Electrónico" onAction="#irConfiguracionEmail" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-envelope" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Configuración de cuenta SMTP para envío de correos"/></tooltip>
-                        </Button>
-                        <Button text="Respaldos" onAction="#irRespaldos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-database" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Generación y administración de respaldos de base de datos"/></tooltip>
-                        </Button>
-                        <Button text="Cola Offline" onAction="#irColaOffline" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-wifi" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Visualización y gestión de la cola offline de operaciones"/></tooltip>
-                        </Button>
-                        <Button text="Contingencia SRI" onAction="#irConfigurarContingenciaSRI" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-envelope-open-text" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Configuración de envío de comprobantes por email en contingencia SRI"/></tooltip>
-                        </Button>
-                        <Button text="Migraciones DB" onAction="#irConfigurarPostgres" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
-                            <graphic>
-                                <FontIcon iconLiteral="fas-download" iconSize="14"/>
-                            </graphic>
-                            <tooltip><Tooltip text="Ejecución y control de migraciones Flyway de base de datos"/></tooltip>
-                        </Button>
+                        <HBox alignment="CENTER_LEFT" spacing="0" styleClass="nav-group-header">
+                            <Button text="Administración" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irClientes">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-cogs" iconSize="16"/>
+                                </graphic>
+                            </Button>
+                            <Button styleClass="nav-collapse-btn" onAction="#toggleGrupo" style="-fx-padding: 10 12 4 8;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-chevron-down" iconSize="12"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Expandir o contraer Administración"/></tooltip>
+                            </Button>
+                        </HBox>
+                        <VBox fx:id="grupoAdministracion" spacing="0" styleClass="nav-group-items" visible="false" managed="false">
+                            <Button text="Mi Empresa" onAction="#irMiEmpresa" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-building" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Datos de la empresa, RUC, obligado a llevar contabilidad, agente de retención y logo"/></tooltip>
+                            </Button>
+                            <Button text="Marca de agua PDF" onAction="#irMarcaAgua" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic><FontIcon iconLiteral="fas-stamp" iconSize="14"/></graphic>
+                                <tooltip><Tooltip text="Activa y configura el logo como marca de agua en facturas y proformas PDF"/></tooltip>
+                            </Button>
+                            <Button text="Clientes" onAction="#irClientes" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-user-friends" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Alta, baja, modificación y consulta de clientes"/></tooltip>
+                            </Button>
+                            <Button text="Usuarios" onAction="#irUsuarios" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-user-shield" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Administración de usuarios del sistema y credenciales"/></tooltip>
+                            </Button>
+                            <Button text="Roles y Permisos" onAction="#irGestionRoles" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-key" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Definición de roles, permisos y accesos por perfil"/></tooltip>
+                            </Button>
+                            <Button text="Proveedores" onAction="#irProveedores" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-truck" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Alta, baja, modificación y consulta de proveedores"/></tooltip>
+                            </Button>
+                            <Button text="Códigos" onAction="#irCodigos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-barcode" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Administración de códigos auxiliares del sistema"/></tooltip>
+                            </Button>
+                            <Button text="Grupos" onAction="#irGrupos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-layer-group" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Administración de grupos de productos"/></tooltip>
+                            </Button>
+                            <Button text="Marcas" onAction="#irMarcas" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-tag" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Administración de marcas de productos"/></tooltip>
+                            </Button>
+                            <Button text="Numeración" onAction="#irNumeracion" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-sort-numeric-up" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Configuración de secuencias y numeración de comprobantes"/></tooltip>
+                            </Button>
+                            <Button text="Firma Electrónica" onAction="#irFirma" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-certificate" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Administración del certificado de firma electrónica"/></tooltip>
+                            </Button>
+                            <Button text="Correo Electrónico" onAction="#irConfiguracionEmail" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-envelope" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Configuración de cuenta SMTP para envío de correos"/></tooltip>
+                            </Button>
+                            <Button text="Respaldos" onAction="#irRespaldos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-database" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Generación y administración de respaldos de base de datos"/></tooltip>
+                            </Button>
+                            <Button text="Cola Offline" onAction="#irColaOffline" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-wifi" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Visualización y gestión de la cola offline de operaciones"/></tooltip>
+                            </Button>
+                            <Button text="Contingencia SRI" onAction="#irConfigurarContingenciaSRI" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-envelope-open-text" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Configuración de envío de comprobantes por email en contingencia SRI"/></tooltip>
+                            </Button>
+                            <Button text="Migraciones DB" onAction="#irConfigurarPostgres" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-download" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Ejecución y control de migraciones Flyway de base de datos"/></tooltip>
+                            </Button>
+                        </VBox>
                     </VBox>
 
                     <VBox spacing="0" styleClass="nav-group-vbox">
-                        <Button text="Configuración" onAction="#irApariencia" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 12 4 12; -fx-font-weight: bold;">
-                            <graphic><FontIcon iconLiteral="fas-sliders-h" iconSize="16"/></graphic>
-                        </Button>
-                        <Button text="Apariencia" onAction="#irApariencia" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
-                            <graphic><FontIcon iconLiteral="fas-palette" iconSize="14"/></graphic>
-                            <tooltip><Tooltip text="Elegir tema y animaciones ambientales para este equipo"/></tooltip>
-                        </Button>
+                        <HBox alignment="CENTER_LEFT" spacing="0" styleClass="nav-group-header">
+                            <Button text="Configuración" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irApariencia">
+                                <graphic><FontIcon iconLiteral="fas-sliders-h" iconSize="16"/></graphic>
+                            </Button>
+                            <Button styleClass="nav-collapse-btn" onAction="#toggleGrupo" style="-fx-padding: 10 12 4 8;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-chevron-down" iconSize="12"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Expandir o contraer Configuración"/></tooltip>
+                            </Button>
+                        </HBox>
+                        <VBox fx:id="grupoConfiguracion" spacing="0" styleClass="nav-group-items" visible="false" managed="false">
+                            <Button text="Apariencia" onAction="#irApariencia" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
+                                <graphic><FontIcon iconLiteral="fas-palette" iconSize="14"/></graphic>
+                                <tooltip><Tooltip text="Elegir tema y animaciones ambientales para este equipo"/></tooltip>
+                            </Button>
+                        </VBox>
                     </VBox>
 
                     <!-- Asistente IA -->
