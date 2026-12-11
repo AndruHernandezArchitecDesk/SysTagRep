@@ -100,6 +100,7 @@ public class AllDAOsTestcontainersTest {
         assertDoesNotThrow(() -> ctx.alertaDAO.listarTodas(), "AlertaDAO.listarTodas");
         assertDoesNotThrow(() -> ctx.dashboardDAO.ventasPorDia(7), "DashboardDAO.ventasPorDia");
         assertDoesNotThrow(() -> ctx.ventaResumenDAO.listar(), "VentaResumenDAO.listar");
+        assertDoesNotThrow(() -> ctx.proformaHistorialDAO.listar(null, null, null, 1, 25), "ProformaHistorialDAO.listar");
         assertDoesNotThrow(() -> ctx.historialProductoDAO.listar(), "HistorialProductoDAO.listar");
         assertDoesNotThrow(() -> ctx.comprobantePendienteSriDAO.listarTodos(10), "ComprobantePendienteSriDAO.listarTodos");
         assertDoesNotThrow(() -> ctx.logDAO.guardar("Test", "test", "msg"), "LogDAO.guardar");

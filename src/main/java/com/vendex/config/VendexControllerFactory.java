@@ -47,6 +47,7 @@ public class VendexControllerFactory implements Callback<Class<?>, Object> {
             if (type == GrupoController.class) return new GrupoController(ctx);
             if (type == GuiaRemisionController.class) return new GuiaRemisionController(ctx);
             if (type == HistorialCompraController.class) return new HistorialCompraController(ctx);
+            if (type == HistorialProformaController.class) return new HistorialProformaController(ctx);
             if (type == HistorialProductoController.class) return new HistorialProductoController(ctx);
             if (type == HistorialVentaController.class) return new HistorialVentaController(ctx);
             if (type == IngresoMercaderiaController.class) return new IngresoMercaderiaController(ctx);

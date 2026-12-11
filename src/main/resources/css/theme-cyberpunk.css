@@ -372,6 +372,8 @@
 }
 
 .nav-group .font-icon { -fx-icon-color: #FFFFFF; }
+.nav-collapse-btn .font-icon { -fx-icon-color: #FFFFFF; }
+.nav-collapse-btn:hover .font-icon { -fx-icon-color: -fx-accent-primary; }
 
 .nav-item {
     -fx-background-color: transparent;

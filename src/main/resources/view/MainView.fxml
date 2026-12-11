@@ -132,6 +132,12 @@
                                 </graphic>
                                 <tooltip><Tooltip text="Emisión de proformas/comprobantes de venta a clientes"/></tooltip>
                             </Button>
+                            <Button text="Historial Proformas" onAction="#irHistorialProforma" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-history" iconSize="14"/>
+                                </graphic>
+                                <tooltip><Tooltip text="Historial de proformas emitidas con reimpresión de PDF"/></tooltip>
+                            </Button>
                             <Button text="Facturas de Venta" onAction="#irFactura" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
                                 <graphic>
                                     <FontIcon iconLiteral="fas-file-invoice-dollar" iconSize="14"/>

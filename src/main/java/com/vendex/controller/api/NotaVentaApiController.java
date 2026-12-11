@@ -6,6 +6,7 @@ import com.vendex.model.*;
 import com.vendex.util.SesionActual;
 import io.javalin.http.Context;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -102,6 +103,27 @@ public class NotaVentaApiController {
             nvr.setSucursalId(SesionActual.getSucursalId());
             int nvrId = nvrDAO.insertar(nvr);
             if (nvrId == -1) { ctx.status(500).json(Map.of("error", "Error al registrar proforma " + codigo)); return; }
+
+            // Persistir el detalle para que el historial pueda reimprimir el PDF.
+            boolean conIva = true;
+            Object conIvaRaw = body.get("conIva");
+            if (conIvaRaw != null) conIva = Boolean.parseBoolean(String.valueOf(conIvaRaw));
+            List<DetalleVenta> detalles = new ArrayList<>();
+            for (Map<String, Object> it : itemsRaw) {
+                try {
+                    int invId = ((Number) it.get("inventarioId")).intValue();
+                    int cant = ((Number) it.get("cantidad")).intValue();
+                    BigDecimal precio = new BigDecimal(String.valueOf(it.get("precioUnitario")));
+                    Inventario inv = inventarioDAO.obtenerPorId(invId);
+                    String desc = inv != null && inv.getDescripcion() != null
+                            ? inv.getDescripcion() : ("Producto " + invId);
+                    String codProd = inv != null ? inv.getCodigo() : "";
+                    detalles.add(new DetalleVenta(invId, codProd, desc, cant, precio));
+                } catch (Exception ignored) {
+                    // Un ítem inválido no debe tumbar la emisión ya registrada.
+                }
+            }
+            if (!detalles.isEmpty()) nvdDAO.insertarDetalle(nvrId, detalles, conIva);
 
             Map<String, Object> resp = new LinkedHashMap<>();
             resp.put("id", nvrId);

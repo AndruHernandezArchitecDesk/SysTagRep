@@ -340,6 +340,11 @@ public class MainController implements Initializable {
     }
 
     @FXML
+    private void irHistorialProforma() {
+        cargarVista("/view/HistorialProformaView.fxml");
+    }
+
+    @FXML
     private void irHistorialCompras() {
         cargarVista("/view/HistorialCompraView.fxml");
     }

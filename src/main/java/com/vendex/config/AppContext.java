@@ -68,6 +68,7 @@ public class AppContext {
     public final PermisoDAO permisoDAO;
     public final AuditoriaAccionDAO auditoriaAccionDAO;
     public final VentaResumenDAO ventaResumenDAO;
+    public final ProformaHistorialDAO proformaHistorialDAO;
     public final CertificadoEstadoDAO certificadoEstadoDAO;
     public final ComprobantePendienteSriDAO comprobantePendienteSriDAO;
     public final ComprobanteTempDAO comprobanteTempDAO;
@@ -152,6 +153,7 @@ public class AppContext {
         this.permisoDAO = dao(() -> new PermisoDAOPostgres(), () -> new PermisoDAORest(restClient));
         this.auditoriaAccionDAO = dao(() -> new AuditoriaAccionDAOPostgres(), () -> new AuditoriaAccionDAORest(restClient));
         this.ventaResumenDAO = dao(() -> new VentaResumenDAOPostgres(), () -> new VentaResumenDAORest(restClient));
+        this.proformaHistorialDAO = dao(() -> new ProformaHistorialDAOPostgres(), () -> new ProformaHistorialDAORest(restClient));
         this.certificadoEstadoDAO = dao(() -> new CertificadoEstadoDAOPostgres(), () -> new CertificadoEstadoDAORest(restClient));
         this.comprobantePendienteSriDAO = dao(() -> new ComprobantePendienteSriDAOPostgres(), () -> new ComprobantePendienteSriDAORest(restClient));
         this.comprobanteTempDAO = dao(() -> new ComprobanteTempDAOPostgres(), () -> new ComprobanteTempDAORest(restClient));

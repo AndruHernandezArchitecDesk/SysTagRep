@@ -52,6 +52,8 @@
 .sidebar-footer-section { -fx-border-color: -fx-border transparent transparent transparent; }
 .sidebar .label, .nav-group, .nav-item { -fx-text-fill: -fx-sidebar-text; }
 .nav-item .font-icon, .nav-group .font-icon { -fx-icon-color: #9D3F72; }
+.nav-collapse-btn .font-icon { -fx-icon-color: #9D3F72; }
+.nav-collapse-btn:hover .font-icon { -fx-icon-color: -fx-accent-primary; }
 .nav-item:hover, .nav-group:hover { -fx-background-color: #F48FB1; }
 .nav-item:pressed, .nav-item:selected, .sidebar-item-active {
     -fx-background-color: -fx-selection-bg;

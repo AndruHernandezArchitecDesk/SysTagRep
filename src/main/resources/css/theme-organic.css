@@ -490,6 +490,8 @@
 }
 
 .nav-group .font-icon { -fx-icon-color: -fx-accent-primary; }
+.nav-collapse-btn .font-icon { -fx-icon-color: -fx-accent-primary; }
+.nav-collapse-btn:hover .font-icon { -fx-icon-color: -fx-accent-hover; }
 
 .nav-item {
     -fx-background-color: transparent;

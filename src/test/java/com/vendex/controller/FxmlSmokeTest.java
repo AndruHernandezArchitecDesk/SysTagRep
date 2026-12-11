@@ -774,6 +774,19 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(24)
+    void cargaHistorialProformaViewConPaginacionYTabla() throws Exception {
+        Object controller = cargar("/view/HistorialProformaView.fxml");
+        assertNotNull(controller, "controller HistorialProformaController");
+        for (String campo : new String[]{"tblProformas", "txtBuscar", "dpDesde", "dpHasta",
+                "cmbPageSize", "btnAnterior", "btnSiguiente", "lblPaginaInfo", "btnReimprimir"}) {
+            java.lang.reflect.Field f = controller.getClass().getDeclaredField(campo);
+            f.setAccessible(true);
+            assertNotNull(f.get(controller), campo + " cableado desde FXML");
+        }
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null

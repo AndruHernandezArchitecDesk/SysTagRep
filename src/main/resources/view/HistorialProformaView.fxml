@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.vendex.controller.HistorialProformaController"
+            prefHeight="620.0" prefWidth="980.0" style="-fx-padding: 10">
+    <top>
+        <VBox spacing="8">
+            <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 5 0 5 0">
+                <Label text="Historial de Proformas" styleClass="titulo">
+                    <graphic><FontIcon iconLiteral="fas-file-alt" styleClass="titulo-icono"/></graphic>
+                </Label>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnReimprimir" text="Reimprimir PDF" styleClass="btn-guardar"
+                        onAction="#reimprimirSeleccion" disable="true">
+                    <graphic><FontIcon iconLiteral="fas-print" iconSize="14"/></graphic>
+                </Button>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Desde:" style="-fx-font-weight: bold"/>
+                <DatePicker fx:id="dpDesde" prefWidth="140"/>
+                <Label text="Hasta:" style="-fx-font-weight: bold"/>
+                <DatePicker fx:id="dpHasta" prefWidth="140"/>
+                <FontIcon iconLiteral="fas-search" iconSize="14"/>
+                <TextField fx:id="txtBuscar" promptText="Código, cliente o identificación" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="10" style="-fx-padding: 8 0 0 0">
+            <TableView fx:id="tblProformas" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="130"/>
+                    <TableColumn fx:id="colFecha" text="Fecha" prefWidth="130"/>
+                    <TableColumn fx:id="colCliente" text="Cliente" prefWidth="190"/>
+                    <TableColumn fx:id="colIdentificacion" text="Identificación" prefWidth="110"/>
+                    <TableColumn fx:id="colFormaPago" text="Forma de Pago" prefWidth="110"/>
+                    <TableColumn fx:id="colItems" text="Ítems" prefWidth="60"/>
+                    <TableColumn fx:id="colTotal" text="Total" prefWidth="100"/>
+                    <TableColumn fx:id="colUsuario" text="Usuario" prefWidth="120"/>
+                    <TableColumn fx:id="colSucursal" text="Sucursal" prefWidth="100"/>
+                </columns>
+            </TableView>
+            <HBox spacing="10" alignment="CENTER" style="-fx-padding: 5 0 0 0">
+                <Label text="Registros por pág.:"/>
+                <ComboBox fx:id="cmbPageSize" prefWidth="80"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnAnterior" text="◀ Anterior" onAction="#irPaginaAnterior"/>
+                <Label fx:id="lblPaginaInfo" text="Página 1 de 1 (0 registros)" style="-fx-font-weight: bold"/>
+                <Button fx:id="btnSiguiente" text="Siguiente ▶" onAction="#irPaginaSiguiente"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
