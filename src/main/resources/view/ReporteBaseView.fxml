@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Plantilla base de Reportería. Para un reporte nuevo:
+    1. Copiar este archivo a <NombreReporte>View.fxml.
+    2. Agregar fx:controller="com.vendex.controller.<NombreReporte>Controller".
+    3. Hacer que el controlador extienda com.vendex.reportes.ReporteBaseController.
+  La interfaz (filtros, tabla, totales y paginación) la construye el controlador base.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            prefHeight="640.0" prefWidth="1000.0" style="-fx-padding: 10">
+    <top>
+        <VBox fx:id="zonaCabecera" spacing="8"/>
+    </top>
+    <center>
+        <VBox fx:id="zonaCuerpo" spacing="10"/>
+    </center>
+</BorderPane>

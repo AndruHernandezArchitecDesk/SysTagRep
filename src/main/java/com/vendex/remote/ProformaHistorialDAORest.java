@@ -23,7 +23,8 @@ public class ProformaHistorialDAORest implements ProformaHistorialDAO {
     }
 
     @Override
-    public PaginaProformas listar(String filtro, LocalDate desde, LocalDate hasta, int page, int size) {
+    public PaginaProformas listar(String filtro, LocalDate desde, LocalDate hasta, Integer sucursalId,
+                                  int page, int size) {
         StringBuilder qs = new StringBuilder();
         qs.append("page=").append(Math.max(1, page)).append("&size=").append(Math.max(1, size));
         if (filtro != null && !filtro.trim().isEmpty()) {
@@ -31,6 +32,7 @@ public class ProformaHistorialDAORest implements ProformaHistorialDAO {
         }
         if (desde != null) qs.append("&desde=").append(desde);
         if (hasta != null) qs.append("&hasta=").append(hasta);
+        if (sucursalId != null) qs.append("&sucursalId=").append(sucursalId);
         try {
             Map<?, ?> resp = rest.get("/api/proformas?" + qs, Map.class);
             if (resp == null) return new PaginaProformas(List.of(), 0, page, size);

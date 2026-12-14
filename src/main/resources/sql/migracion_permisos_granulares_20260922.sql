@@ -123,6 +123,50 @@ UPDATE usuarios SET rol_id = (SELECT id FROM rol WHERE rol.nombre = usuarios.rol
 -- Si no encaja, asignar ADMINISTRADOR temporal
 UPDATE usuarios SET rol_id = (SELECT id FROM rol WHERE nombre='ADMINISTRADOR') WHERE rol_id IS NULL;
 
+-- =============================================================
+-- Reportería (equivale a V49): permisos por categoría, solo lectura.
+-- =============================================================
+INSERT INTO permiso (codigo, descripcion, categoria) VALUES
+  ('REPORTE_VENTAS','Ver reportes e historiales de ventas','REPORTES'),
+  ('REPORTE_COMPRAS','Ver reportes e historiales de compras','REPORTES'),
+  ('REPORTE_INVENTARIO','Ver reportes e historiales de inventario','REPORTES'),
+  ('REPORTE_FINANCIERO','Ver reportes financieros, utilidad y margen','REPORTES'),
+  ('REPORTE_TRIBUTARIO','Ver reportes tributarios y del SRI','REPORTES'),
+  ('REPORTE_AUDITORIA','Ver la auditoría de acciones del sistema','REPORTES')
+ON CONFLICT (codigo) DO NOTHING;
+
+INSERT INTO rol_permiso (rol_id, permiso_codigo)
+SELECT r.id, p.codigo
+FROM rol r CROSS JOIN permiso p
+WHERE r.nombre = 'ADMINISTRADOR'
+  AND p.codigo IN ('REPORTE_VENTAS','REPORTE_COMPRAS','REPORTE_INVENTARIO',
+                   'REPORTE_FINANCIERO','REPORTE_TRIBUTARIO','REPORTE_AUDITORIA')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO rol_permiso (rol_id, permiso_codigo)
+SELECT r.id, v.codigo
+FROM rol r
+JOIN (VALUES
+  ('VENDEDOR','REPORTE_VENTAS'),
+  ('VENDEDOR','REPORTE_COMPRAS'),
+  ('VENDEDOR','REPORTE_INVENTARIO'),
+  ('CAJERO','REPORTE_VENTAS'),
+  ('CAJERO','REPORTE_FINANCIERO'),
+  ('BODEGUERO','REPORTE_INVENTARIO'),
+  ('BODEGUERO','REPORTE_COMPRAS')
+) AS v(rol_nombre, codigo) ON v.rol_nombre = r.nombre
+JOIN permiso p ON p.codigo = v.codigo
+ON CONFLICT DO NOTHING;
+
+INSERT INTO rol_permiso (rol_id, permiso_codigo)
+SELECT r.id, p.codigo
+FROM rol r
+CROSS JOIN (VALUES ('REPORTE_VENTAS'),('REPORTE_COMPRAS'),('REPORTE_INVENTARIO')) AS p(codigo)
+WHERE r.nombre NOT IN ('ADMINISTRADOR','VENDEDOR','CAJERO','BODEGUERO')
+  AND EXISTS (SELECT 1 FROM rol_permiso rp
+              WHERE rp.rol_id = r.id AND rp.permiso_codigo = 'REPORTE_VER')
+ON CONFLICT DO NOTHING;
+
 COMMIT;
 
 -- Verificación:

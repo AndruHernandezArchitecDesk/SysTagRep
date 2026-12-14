@@ -254,7 +254,7 @@
                     </Button>
 
                     <!-- Reportería -->
-                    <VBox spacing="0" styleClass="nav-group-vbox">
+                    <VBox fx:id="bloqueReporteria" spacing="0" styleClass="nav-group-vbox">
                         <HBox alignment="CENTER_LEFT" spacing="0" styleClass="nav-group-header">
                             <Button text="Reportería" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irReporteria">
                                 <graphic>

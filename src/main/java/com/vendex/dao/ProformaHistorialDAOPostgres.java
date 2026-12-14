@@ -27,14 +27,18 @@ public class ProformaHistorialDAOPostgres implements ProformaHistorialDAO {
             + "LEFT JOIN sucursal s ON s.id = nvr.sucursal_id ";
 
     @Override
-    public PaginaProformas listar(String filtro, LocalDate desde, LocalDate hasta, int page, int size) {
+    public PaginaProformas listar(String filtro, LocalDate desde, LocalDate hasta, Integer sucursalId,
+                                  int page, int size) {
         int pagina = Math.max(1, page);
         int tamano = Math.max(1, size);
         List<Object> params = new ArrayList<>();
         StringBuilder where = new StringBuilder(" WHERE 1=1");
         if (filtro != null && !filtro.trim().isEmpty()) {
             String like = "%" + filtro.trim() + "%";
-            where.append(" AND (nvr.codigo ILIKE ? OR c.nombre ILIKE ? OR c.identificacion ILIKE ?)");
+            where.append(" AND (nvr.codigo ILIKE ? OR c.nombre ILIKE ? OR c.identificacion ILIKE ?"
+                    + " OR u.nombre ILIKE ? OR u.apellido ILIKE ?)");
+            params.add(like);
+            params.add(like);
             params.add(like);
             params.add(like);
             params.add(like);
@@ -46,6 +50,10 @@ public class ProformaHistorialDAOPostgres implements ProformaHistorialDAO {
         if (hasta != null) {
             where.append(" AND nvr.fecha < ?");
             params.add(hasta.plusDays(1).atStartOfDay());
+        }
+        if (sucursalId != null) {
+            where.append(" AND nvr.sucursal_id = ?");
+            params.add(sucursalId);
         }
 
         int total = 0;

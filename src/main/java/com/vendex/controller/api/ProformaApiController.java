@@ -32,8 +32,9 @@ public class ProformaApiController {
         String filtro = ctx.queryParam("q");
         LocalDate desde = fecha(ctx.queryParam("desde"));
         LocalDate hasta = fecha(ctx.queryParam("hasta"));
+        Integer sucursalId = enteroOpcional(ctx.queryParam("sucursalId"));
 
-        PaginaProformas pagina = dao.listar(filtro, desde, hasta, page, size);
+        PaginaProformas pagina = dao.listar(filtro, desde, hasta, sucursalId, page, size);
         List<Map<String, Object>> items = new ArrayList<>();
         for (ProformaResumen p : pagina.getItems()) {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -98,6 +99,11 @@ public class ProformaApiController {
     private static int entero(String valor, int defecto) {
         try { return valor != null ? Math.max(1, Integer.parseInt(valor)) : defecto; }
         catch (NumberFormatException e) { return defecto; }
+    }
+
+    private static Integer enteroOpcional(String valor) {
+        try { return valor != null && !valor.isBlank() ? Integer.valueOf(valor.trim()) : null; }
+        catch (NumberFormatException e) { return null; }
     }
 
     private static LocalDate fecha(String valor) {

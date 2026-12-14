@@ -113,6 +113,9 @@ public class MainController implements Initializable {
     private VBox navItemsBox;
 
     @FXML
+    private VBox bloqueReporteria;
+
+    @FXML
     private Button btnToggleSidebar;
 
     @FXML
@@ -155,7 +158,10 @@ public class MainController implements Initializable {
         mostrarUsuarioSesion();
         actualizarLogoEncabezado();
         instalarCierreVentanaPrincipal();
-        cargarVistaPrincipal("/view/DashboardView.fxml");
+        // El panel principal exige REPORTE_VER. Los roles que solo tienen
+        // permisos de categoría (p. ej. BODEGUERO) entran por el Centro de reportes.
+        cargarVistaPrincipal(tienePermisoParaRuta("/view/DashboardView.fxml")
+                ? "/view/DashboardView.fxml" : "/view/ReportesHomeView.fxml");
         if (contenedor.getScene() != null) {
             ThemeManager.aplicarTemaGuardado(contenedor.getScene());
         }
@@ -171,6 +177,7 @@ public class MainController implements Initializable {
         aplicarEstadoSidebar();
         aplicarEstadoGruposSidebar();
         configurarAccesosDirectos();
+        aplicarPermisosSidebar();
     }
 
     public void abrirDashboard1() {
@@ -203,6 +210,23 @@ public class MainController implements Initializable {
     /** Reemplaza el contenido del contenedor principal (modo pantalla de inicio). */
     public void abrirVistaPrincipal(String ruta) {
         cargarVistaPrincipal(ruta);
+    }
+
+    /** Cualquier permiso de Reportería habilita el Centro de reportes. */
+    private boolean tieneAlgunPermisoReporte() {
+        for (String permiso : new String[]{"REPORTE_VER", "REPORTE_VENTAS", "REPORTE_COMPRAS",
+                "REPORTE_INVENTARIO", "REPORTE_FINANCIERO", "REPORTE_TRIBUTARIO", "REPORTE_AUDITORIA"}) {
+            if (SesionActual.tienePermiso(permiso)) return true;
+        }
+        return false;
+    }
+
+    /** Oculta el grupo Reportería para roles sin ninguna categoría de reportes. */
+    private void aplicarPermisosSidebar() {
+        if (bloqueReporteria == null) return;
+        boolean visible = tieneAlgunPermisoReporte();
+        bloqueReporteria.setVisible(visible);
+        bloqueReporteria.setManaged(visible);
     }
 
     private void mostrarUsuarioSesion() {
@@ -1081,6 +1105,8 @@ public class MainController implements Initializable {
     }
 
     private boolean tienePermisoParaRuta(String ruta) {
+        // El Centro de reportes se abre con cualquier permiso de Reportería.
+        if ("/view/ReportesHomeView.fxml".equals(ruta)) return tieneAlgunPermisoReporte();
         // mapeo ruta → permiso (si no está mapeado, permitir por compat)
         String perm = switch (ruta) {
             case "/view/FacturaView.fxml" -> "FACTURA_EMITIR";
@@ -1095,6 +1121,11 @@ public class MainController implements Initializable {
             case "/view/ConsumoIaView.fxml" -> "USUARIO_GESTIONAR";
             case "/view/AnalisisIaView.fxml" -> "REPORTE_VER";
             case "/view/DashboardView.fxml", "/view/Dashboard2View.fxml" -> "REPORTE_VER";
+            case "/view/ComprobanteVentaReporteView.fxml",
+                 "/view/HistorialVentaView.fxml",
+                 "/view/HistorialProformaView.fxml" -> "REPORTE_VENTAS";
+            case "/view/HistorialCompraView.fxml" -> "REPORTE_COMPRAS";
+            case "/view/HistorialProductoView.fxml" -> "REPORTE_INVENTARIO";
             default -> null;
         };
         if (perm == null) return true;

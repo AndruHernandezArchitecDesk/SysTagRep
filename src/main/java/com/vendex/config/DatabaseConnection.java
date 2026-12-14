@@ -502,10 +502,26 @@ public class DatabaseConnection {
                 "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('CONFIGURACION_EMAIL_EDITAR','Editar correo','CONFIGURACION') ON CONFLICT (codigo) DO NOTHING",
                 "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('CONFIGURACION_BD_VER','Ver/editar conexión BD','CONFIGURACION') ON CONFLICT (codigo) DO NOTHING",
                 "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_VER','Ver dashboard y reportes','REPORTES') ON CONFLICT (codigo) DO NOTHING",
-                "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_VER_FINANCIERO','Ver reportes financieros','REPORTES') ON CONFLICT (codigo) DO NOTHING"
+                "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_VER_FINANCIERO','Ver reportes financieros','REPORTES') ON CONFLICT (codigo) DO NOTHING",
+                "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_VENTAS','Ver reportes e historiales de ventas','REPORTES') ON CONFLICT (codigo) DO NOTHING",
+                "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_COMPRAS','Ver reportes e historiales de compras','REPORTES') ON CONFLICT (codigo) DO NOTHING",
+                "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_INVENTARIO','Ver reportes e historiales de inventario','REPORTES') ON CONFLICT (codigo) DO NOTHING",
+                "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_FINANCIERO','Ver reportes financieros, utilidad y margen','REPORTES') ON CONFLICT (codigo) DO NOTHING",
+                "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_TRIBUTARIO','Ver reportes tributarios y del SRI','REPORTES') ON CONFLICT (codigo) DO NOTHING",
+                "INSERT INTO permiso (codigo, descripcion, categoria) VALUES ('REPORTE_AUDITORIA','Ver la auditoría de acciones del sistema','REPORTES') ON CONFLICT (codigo) DO NOTHING"
             }) try { st.execute(sql); } catch (SQLException e) { logIfPermissionDenied(e, "seed rol/permiso"); }
             // matriz inicial
             for (String sql : new String[]{
+                // Solo la primera vez: si ningún rol tiene REPORTE_VENTAS aún, se siembra
+                // la matriz de Reportería (respetar cambios posteriores del administrador).
+                "INSERT INTO rol_permiso (rol_id, permiso_codigo) " +
+                    "SELECT r.id, v.codigo FROM rol r " +
+                    "JOIN (VALUES ('VENDEDOR','REPORTE_VENTAS'),('VENDEDOR','REPORTE_COMPRAS'),('VENDEDOR','REPORTE_INVENTARIO')," +
+                    "('CAJERO','REPORTE_VENTAS'),('CAJERO','REPORTE_FINANCIERO')," +
+                    "('BODEGUERO','REPORTE_INVENTARIO'),('BODEGUERO','REPORTE_COMPRAS')) AS v(rol_nombre, codigo) ON v.rol_nombre = r.nombre " +
+                    "JOIN permiso p ON p.codigo = v.codigo " +
+                    "WHERE NOT EXISTS (SELECT 1 FROM rol_permiso x WHERE x.permiso_codigo = 'REPORTE_VENTAS') " +
+                    "ON CONFLICT DO NOTHING",
                 "INSERT INTO rol_permiso (rol_id, permiso_codigo) SELECT r.id, p.codigo FROM rol r CROSS JOIN permiso p WHERE r.nombre='ADMINISTRADOR' ON CONFLICT DO NOTHING",
                 "INSERT INTO rol_permiso (rol_id, permiso_codigo) SELECT r.id, 'FACTURA_EMITIR' FROM rol r WHERE r.nombre='VENDEDOR' ON CONFLICT DO NOTHING",
                 "INSERT INTO rol_permiso (rol_id, permiso_codigo) SELECT r.id, 'GUIA_REMISION_EMITIR' FROM rol r WHERE r.nombre='VENDEDOR' ON CONFLICT DO NOTHING",

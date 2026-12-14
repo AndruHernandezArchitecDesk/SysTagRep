@@ -7,199 +7,114 @@ import com.vendex.model.Empresa;
 import com.vendex.model.PaginaProformas;
 import com.vendex.model.ProformaDoc;
 import com.vendex.model.ProformaResumen;
-import com.vendex.util.ComboFilter;
+import com.vendex.reportes.ColumnaReporte;
+import com.vendex.reportes.PaginaReporte;
+import com.vendex.reportes.ReporteBaseController;
+import com.vendex.reportes.ReporteFiltro;
 import com.vendex.util.ProformaPdfService;
-import com.vendex.util.SortTable;
-import javafx.animation.PauseTransition;
 import javafx.application.Platform;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.util.Duration;
+import javafx.scene.layout.HBox;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.net.URL;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.ResourceBundle;
+import java.util.Objects;
 
-/** Historial de proformas con paginación y reimpresión del PDF desde la base. */
-public class HistorialProformaController implements Initializable {
-
-    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+/**
+ * Historial de proformas con paginación y reimpresión del PDF desde la base.
+ * Usa {@link ReporteBaseController}: aquí solo se declaran columnas, consulta
+ * y la acción de reimpresión.
+ */
+public class HistorialProformaController extends ReporteBaseController<ProformaResumen> {
 
     private final ProformaHistorialDAO dao;
     private final EmpresaDAO empresaDAO;
+    private Button btnReimprimir;
 
     public HistorialProformaController() {
         this(AppContext.getInstance());
     }
 
     public HistorialProformaController(AppContext ctx) {
+        super(ctx);
         this.dao = ctx.proformaHistorialDAO;
         this.empresaDAO = ctx.empresaDAO;
     }
 
-    @FXML private TextField txtBuscar;
-    @FXML private DatePicker dpDesde;
-    @FXML private DatePicker dpHasta;
-    @FXML private ComboBox<Integer> cmbPageSize;
-    @FXML private TableView<ProformaResumen> tblProformas;
-    @FXML private TableColumn<ProformaResumen, String> colCodigo;
-    @FXML private TableColumn<ProformaResumen, java.time.LocalDateTime> colFecha;
-    @FXML private TableColumn<ProformaResumen, String> colCliente;
-    @FXML private TableColumn<ProformaResumen, String> colIdentificacion;
-    @FXML private TableColumn<ProformaResumen, String> colFormaPago;
-    @FXML private TableColumn<ProformaResumen, Number> colItems;
-    @FXML private TableColumn<ProformaResumen, BigDecimal> colTotal;
-    @FXML private TableColumn<ProformaResumen, String> colUsuario;
-    @FXML private TableColumn<ProformaResumen, String> colSucursal;
-    @FXML private Label lblPaginaInfo;
-    @FXML private Button btnAnterior;
-    @FXML private Button btnSiguiente;
-    @FXML private Button btnReimprimir;
-
-    private final ObservableList<ProformaResumen> lista = FXCollections.observableArrayList();
-    private final PauseTransition esperaBusqueda = new PauseTransition(Duration.millis(350));
-
-    private int currentPage = 1;
-    private int pageSize = 25;
-    private int totalPages = 1;
-    private int totalCount = 0;
+    @Override
+    protected String titulo() {
+        return "Historial de Proformas";
+    }
 
     @Override
-    public void initialize(URL url, ResourceBundle rb) {
-        colCodigo.setCellValueFactory(f -> new SimpleStringProperty(f.getValue().getCodigo()));
-        colFecha.setCellValueFactory(f -> new SimpleObjectProperty<>(f.getValue().getFecha()));
-        colCliente.setCellValueFactory(f -> new SimpleStringProperty(f.getValue().getCliente()));
-        colIdentificacion.setCellValueFactory(f -> new SimpleStringProperty(f.getValue().getIdentificacion()));
-        colFormaPago.setCellValueFactory(f -> new SimpleStringProperty(f.getValue().getFormaPago()));
-        colItems.setCellValueFactory(f -> new SimpleIntegerProperty(f.getValue().getItems()));
-        colTotal.setCellValueFactory(f -> new SimpleObjectProperty<>(f.getValue().getTotal()));
-        colUsuario.setCellValueFactory(f -> new SimpleStringProperty(f.getValue().getUsuario()));
-        colSucursal.setCellValueFactory(f -> new SimpleStringProperty(f.getValue().getSucursal()));
-
-        colFecha.setCellFactory(col -> new TableCell<>() {
-            @Override protected void updateItem(java.time.LocalDateTime valor, boolean vacio) {
-                super.updateItem(valor, vacio);
-                setText(vacio || valor == null ? "" : valor.format(FECHA));
-            }
-        });
-        colTotal.setCellFactory(col -> new TableCell<>() {
-            @Override protected void updateItem(BigDecimal valor, boolean vacio) {
-                super.updateItem(valor, vacio);
-                setText(vacio || valor == null ? "" : "$" + valor.setScale(2, RoundingMode.HALF_UP));
-            }
-        });
-
-        tblProformas.setItems(lista);
-        tblProformas.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        SortTable.agregarBotones(tblProformas);
-        tblProformas.getSelectionModel().selectedItemProperty().addListener(
-                (obs, antes, ahora) -> btnReimprimir.setDisable(ahora == null));
-        tblProformas.setRowFactory(tv -> {
-            TableRow<ProformaResumen> fila = new TableRow<>();
-            fila.setOnMouseClicked(e -> {
-                if (e.getClickCount() == 2 && !fila.isEmpty()) reimprimir(fila.getItem());
-            });
-            return fila;
-        });
-
-        LocalDate hoy = LocalDate.now();
-        dpDesde.setValue(hoy.withDayOfMonth(1));
-        dpHasta.setValue(hoy);
-        dpDesde.setOnAction(e -> { currentPage = 1; cargarDatos(); });
-        dpHasta.setOnAction(e -> { currentPage = 1; cargarDatos(); });
-
-        esperaBusqueda.setOnFinished(e -> { currentPage = 1; cargarDatos(); });
-        txtBuscar.textProperty().addListener((obs, antes, ahora) -> {
-            esperaBusqueda.stop();
-            esperaBusqueda.playFromStart();
-        });
-
-        iniciarPageSize();
-        cargarDatos();
+    protected String icono() {
+        return "fas-file-alt";
     }
 
-    private void iniciarPageSize() {
-        ComboFilter.habilitarEnteros(cmbPageSize, FXCollections.observableArrayList(25, 50, 100));
-        cmbPageSize.setValue(25);
-        cmbPageSize.setOnAction(e -> {
-            Integer valor = cmbPageSize.getValue();
-            if (valor == null) {
-                try { valor = Integer.parseInt(cmbPageSize.getEditor().getText().trim()); }
-                catch (NumberFormatException ignored) {}
-            }
-            if (valor != null && valor > 0) {
-                pageSize = valor;
-                currentPage = 1;
-                cargarDatos();
-            }
-        });
+    @Override
+    protected String placeholderBusqueda() {
+        return "Código, cliente, identificación o usuario";
     }
 
-    private void cargarDatos() {
-        try {
-            PaginaProformas pagina = dao.listar(texto(txtBuscar), dpDesde.getValue(), dpHasta.getValue(),
-                    currentPage, pageSize);
-            int solicitada = currentPage;
-            totalCount = pagina.getTotal();
-            totalPages = Math.max(1, (int) Math.ceil((double) totalCount / pageSize));
-            if (currentPage > totalPages) currentPage = totalPages;
-            if (currentPage < 1) currentPage = 1;
-            if (solicitada != currentPage) {
-                pagina = dao.listar(texto(txtBuscar), dpDesde.getValue(), dpHasta.getValue(),
-                        currentPage, pageSize);
-            }
-            lista.setAll(pagina.getItems());
-        } catch (Exception e) {
-            lista.clear();
-            totalCount = 0;
-            totalPages = 1;
-        }
-        actualizarPaginaInfo();
+    @Override
+    protected boolean soportaFiltroSucursal() {
+        return true;
     }
 
-    private static String texto(TextField campo) {
-        return campo != null ? campo.getText() : null;
+    @Override
+    protected List<ColumnaReporte<ProformaResumen>> columnas() {
+        return List.of(
+                ColumnaReporte.texto("Código", 130, ProformaResumen::getCodigo),
+                ColumnaReporte.fechaHora("Fecha", 140, ProformaResumen::getFecha),
+                ColumnaReporte.texto("Cliente", 190, ProformaResumen::getCliente),
+                ColumnaReporte.texto("Identificación", 110, ProformaResumen::getIdentificacion),
+                ColumnaReporte.texto("Forma de Pago", 110, ProformaResumen::getFormaPago),
+                ColumnaReporte.entero("Ítems", 60, ProformaResumen::getItems),
+                ColumnaReporte.moneda("Total", 100, ProformaResumen::getTotal),
+                ColumnaReporte.texto("Usuario", 120, ProformaResumen::getUsuario),
+                ColumnaReporte.texto("Sucursal", 100, ProformaResumen::getSucursal)
+        );
     }
 
-    private void actualizarPaginaInfo() {
-        lblPaginaInfo.setText("Página " + currentPage + " de " + totalPages + " (" + totalCount + " registros)");
-        btnAnterior.setDisable(currentPage <= 1);
-        btnSiguiente.setDisable(currentPage >= totalPages);
+    @Override
+    protected PaginaReporte<ProformaResumen> consultar(ReporteFiltro filtro) {
+        PaginaProformas pagina = dao.listar(filtro.texto(), filtro.desde(), filtro.hasta(),
+                filtro.sucursalId(), filtro.pagina(), filtro.tamano());
+        return new PaginaReporte<>(pagina.getItems(), pagina.getTotal(), pagina.getPage(), pagina.getSize());
     }
 
-    @FXML
-    private void irPaginaAnterior() {
-        if (currentPage > 1) { currentPage--; cargarDatos(); }
+    @Override
+    protected void configurarAcciones(HBox acciones) {
+        btnReimprimir = new Button("Reimprimir PDF", new FontIcon("fas-print"));
+        btnReimprimir.getStyleClass().add("btn-guardar");
+        btnReimprimir.setDisable(true);
+        btnReimprimir.setOnAction(e -> reimprimir(tblReporte.getSelectionModel().getSelectedItem()));
+        acciones.getChildren().add(btnReimprimir);
     }
 
-    @FXML
-    private void irPaginaSiguiente() {
-        if (currentPage < totalPages) { currentPage++; cargarDatos(); }
+    @Override
+    protected void alSeleccionar(ProformaResumen item) {
+        if (btnReimprimir != null) btnReimprimir.setDisable(item == null);
     }
 
-    @FXML
-    private void reimprimirSeleccion() {
-        reimprimir(tblProformas.getSelectionModel().getSelectedItem());
+    @Override
+    protected void alDobleClic(ProformaResumen item) {
+        reimprimir(item);
+    }
+
+    @Override
+    protected String resumenTotales(List<ProformaResumen> items) {
+        if (items == null || items.isEmpty()) return "Sin resultados en el período.";
+        BigDecimal total = items.stream()
+                .map(ProformaResumen::getTotal)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return "Total de la página: $" + total.setScale(2, RoundingMode.HALF_UP)
+                + "  ·  " + items.size() + " proformas";
     }
 
     private void reimprimir(ProformaResumen seleccion) {
@@ -213,7 +128,7 @@ public class HistorialProformaController implements Initializable {
                 ProformaDoc doc = dao.obtener(id);
                 if (doc == null) {
                     Platform.runLater(() -> {
-                        btnReimprimir.setDisable(tblProformas.getSelectionModel().getSelectedItem() == null);
+                        btnReimprimir.setDisable(tblReporte.getSelectionModel().getSelectedItem() == null);
                         new Alert(Alert.AlertType.WARNING, "No se encontró la proforma seleccionada.").showAndWait();
                     });
                     return;
@@ -223,7 +138,7 @@ public class HistorialProformaController implements Initializable {
                 File pdf = ProformaPdfService.generar(doc, empresa);
                 boolean abierto = abrirPdf(pdf);
                 Platform.runLater(() -> {
-                    btnReimprimir.setDisable(tblProformas.getSelectionModel().getSelectedItem() == null);
+                    btnReimprimir.setDisable(tblReporte.getSelectionModel().getSelectedItem() == null);
                     if (!abierto) {
                         new Alert(Alert.AlertType.INFORMATION,
                                 "PDF generado en:\n" + pdf.getAbsolutePath()).showAndWait();
@@ -231,7 +146,7 @@ public class HistorialProformaController implements Initializable {
                 });
             } catch (Exception e) {
                 Platform.runLater(() -> {
-                    btnReimprimir.setDisable(tblProformas.getSelectionModel().getSelectedItem() == null);
+                    btnReimprimir.setDisable(tblReporte.getSelectionModel().getSelectedItem() == null);
                     new Alert(Alert.AlertType.ERROR,
                             "No se pudo reimprimir la proforma: " + e.getMessage()).showAndWait();
                 });

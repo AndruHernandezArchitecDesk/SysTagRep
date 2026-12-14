@@ -774,31 +774,81 @@ class FxmlSmokeTest {
         }
     }
 
+    private static java.lang.reflect.Field campo(Object controller, String nombre) throws NoSuchFieldException {
+        Class<?> tipo = controller.getClass();
+        while (tipo != null) {
+            try {
+                return tipo.getDeclaredField(nombre);
+            } catch (NoSuchFieldException e) {
+                tipo = tipo.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException(nombre);
+    }
+
     @Test
     @Order(24)
     void cargaHistorialProformaViewConPaginacionYTabla() throws Exception {
         Object controller = cargar("/view/HistorialProformaView.fxml");
         assertNotNull(controller, "controller HistorialProformaController");
-        for (String campo : new String[]{"tblProformas", "txtBuscar", "dpDesde", "dpHasta",
-                "cmbPageSize", "btnAnterior", "btnSiguiente", "lblPaginaInfo", "btnReimprimir"}) {
-            java.lang.reflect.Field f = controller.getClass().getDeclaredField(campo);
+        for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                "lblPaginaInfo", "lblTotales", "btnReimprimir"}) {
+            java.lang.reflect.Field f = campo(controller, campo);
             f.setAccessible(true);
-            assertNotNull(f.get(controller), campo + " cableado desde FXML");
+            assertNotNull(f.get(controller), campo + " cableado desde el reporte base");
         }
+        java.lang.reflect.Field f = campo(controller, "tblReporte");
+        f.setAccessible(true);
+        javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+        org.junit.jupiter.api.Assertions.assertEquals(9, tabla.getColumns().size(),
+                "columnas definidas por HistorialProformaController");
     }
 
     @Test
     @Order(25)
     void cargaReportesHomeViewConSecciones() throws Exception {
-        Object controller = cargar("/view/ReportesHomeView.fxml");
-        assertNotNull(controller, "controller ReportesHomeController");
-        java.lang.reflect.Field f = controller.getClass().getDeclaredField("contenedorSecciones");
-        f.setAccessible(true);
-        Object contenedor = f.get(controller);
-        assertNotNull(contenedor, "contenedorSecciones cableado desde FXML");
-        javafx.scene.layout.VBox secciones = (javafx.scene.layout.VBox) contenedor;
-        org.junit.jupiter.api.Assertions.assertEquals(5, secciones.getChildren().size(),
-                "secciones visibles: Dashboards, Ventas, Compras, Inventario y Alertas");
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS", "REPORTE_COMPRAS", "REPORTE_INVENTARIO",
+                "REPORTE_FINANCIERO", "REPORTE_TRIBUTARIO", "REPORTE_AUDITORIA"));
+        try {
+            Object controller = cargar("/view/ReportesHomeView.fxml");
+            assertNotNull(controller, "controller ReportesHomeController");
+            java.lang.reflect.Field f = controller.getClass().getDeclaredField("contenedorSecciones");
+            f.setAccessible(true);
+            Object contenedor = f.get(controller);
+            assertNotNull(contenedor, "contenedorSecciones cableado desde FXML");
+            javafx.scene.layout.VBox secciones = (javafx.scene.layout.VBox) contenedor;
+            org.junit.jupiter.api.Assertions.assertEquals(5, secciones.getChildren().size(),
+                    "secciones visibles: Dashboards, Ventas, Compras, Inventario y Alertas");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
+    @Test
+    @Order(26)
+    void centroReportesOcultaSeccionesSinPermiso() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("BODEGUERO");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_INVENTARIO", "REPORTE_COMPRAS"));
+        try {
+            Object controller = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field f = controller.getClass().getDeclaredField("contenedorSecciones");
+            f.setAccessible(true);
+            javafx.scene.layout.VBox secciones = (javafx.scene.layout.VBox) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(3, secciones.getChildren().size(),
+                    "BODEGUERO ve Compras, Inventario y Alertas");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
     }
 
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {

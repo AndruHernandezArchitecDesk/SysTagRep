@@ -1,5 +1,6 @@
 package com.vendex.controller;
 
+import com.vendex.util.SesionActual;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -11,14 +12,15 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
 /**
  * Centro de reportes: puerta de entrada de Reportería.
- * Agrupa por categoría solo las pantallas ya implementadas. Los reportes
- * pendientes se agregan aquí cuando estén listos (no se muestran vacíos).
- * Solo navega; toda la funcionalidad vive en las pantallas de destino.
+ * Agrupa por categoría solo las pantallas ya implementadas y visibles para el
+ * rol del usuario. Los reportes pendientes se agregan aquí cuando estén listos
+ * (no se muestran vacíos). Solo navega; la funcionalidad vive en cada pantalla.
  */
 public class ReportesHomeController implements Initializable {
 
@@ -38,49 +40,64 @@ public class ReportesHomeController implements Initializable {
     private void construirSecciones() {
         if (contenedorSecciones == null) return;
 
-        contenedorSecciones.getChildren().setAll(
-                seccion("Dashboards", "fas-chart-line", List.of(
-                        tarjeta("Panel principal", "Resumen del negocio y accesos rápidos",
-                                "fas-home", () -> abrirPrincipal("/view/DashboardView.fxml")),
-                        tarjeta("Dashboard de gráficos", "Ventas, compras e inventario en gráficos",
-                                "fas-chart-bar", () -> abrirPrincipal("/view/Dashboard2View.fxml")),
-                        tarjeta("Análisis con IA", "Rotación, márgenes y tendencias del período",
-                                "fas-robot", () -> abrirVista("/view/AnalisisIaView.fxml"))
-                )),
-                seccion("Ventas", "fas-file-invoice-dollar", List.of(
-                        tarjeta("Reporte de ventas", "Comprobantes emitidos y detalle por período",
-                                "fas-clipboard-list", () -> abrirVista("/view/ComprobanteVentaReporteView.fxml")),
-                        tarjeta("Historial de ventas", "Facturas y comprobantes históricos",
-                                "fas-shopping-cart", () -> abrirVista("/view/HistorialVentaView.fxml")),
-                        tarjeta("Historial de proformas", "Proformas emitidas con reimpresión de PDF",
-                                "fas-file-alt", () -> abrirVista("/view/HistorialProformaView.fxml"))
-                )),
-                seccion("Compras", "fas-truck-loading", List.of(
-                        tarjeta("Historial de compras", "Facturas de compra y proveedores",
-                                "fas-truck", () -> abrirVista("/view/HistorialCompraView.fxml"))
-                )),
-                seccion("Inventario", "fas-boxes", List.of(
-                        tarjeta("Historial de productos", "Movimientos, precios y modificaciones",
-                                "fas-box-open", () -> abrirVista("/view/HistorialProductoView.fxml"))
-                )),
-                seccion("Alertas", "fas-bell", List.of(
-                        tarjeta("Alertas", "Stock bajo, cartera vencida, cuotas y metas",
-                                "fas-exclamation-triangle", () -> abrirVista("/view/AlertaView.fxml"))
-                ))
-        );
+        List<VBox> secciones = new ArrayList<>();
+        agregar(secciones, seccion("Dashboards", "fas-chart-line",
+                tarjeta("REPORTE_VER", "Panel principal", "Resumen del negocio y accesos rápidos",
+                        "fas-home", () -> abrirPrincipal("/view/DashboardView.fxml")),
+                tarjeta("REPORTE_VER", "Dashboard de gráficos", "Ventas, compras e inventario en gráficos",
+                        "fas-chart-bar", () -> abrirPrincipal("/view/Dashboard2View.fxml")),
+                tarjeta("REPORTE_VER", "Análisis con IA", "Rotación, márgenes y tendencias del período",
+                        "fas-robot", () -> abrirVista("/view/AnalisisIaView.fxml"))
+        ));
+        agregar(secciones, seccion("Ventas", "fas-file-invoice-dollar",
+                tarjeta("REPORTE_VENTAS", "Reporte de ventas", "Comprobantes emitidos y detalle por período",
+                        "fas-clipboard-list", () -> abrirVista("/view/ComprobanteVentaReporteView.fxml")),
+                tarjeta("REPORTE_VENTAS", "Historial de ventas", "Facturas y comprobantes históricos",
+                        "fas-shopping-cart", () -> abrirVista("/view/HistorialVentaView.fxml")),
+                tarjeta("REPORTE_VENTAS", "Historial de proformas", "Proformas emitidas con reimpresión de PDF",
+                        "fas-file-alt", () -> abrirVista("/view/HistorialProformaView.fxml"))
+        ));
+        agregar(secciones, seccion("Compras", "fas-truck-loading",
+                tarjeta("REPORTE_COMPRAS", "Historial de compras", "Facturas de compra y proveedores",
+                        "fas-truck", () -> abrirVista("/view/HistorialCompraView.fxml"))
+        ));
+        agregar(secciones, seccion("Inventario", "fas-boxes",
+                tarjeta("REPORTE_INVENTARIO", "Historial de productos", "Movimientos, precios y modificaciones",
+                        "fas-box-open", () -> abrirVista("/view/HistorialProductoView.fxml"))
+        ));
+        // Alertas es operativa (también vive en la campana del encabezado):
+        // se muestra sin permiso específico de reportes.
+        agregar(secciones, seccion("Alertas", "fas-bell",
+                tarjeta(null, "Alertas", "Stock bajo, cartera vencida, cuotas y metas",
+                        "fas-exclamation-triangle", () -> abrirVista("/view/AlertaView.fxml"))
+        ));
+
+        contenedorSecciones.getChildren().setAll(secciones);
     }
 
-    private VBox seccion(String titulo, String icono, List<Button> tarjetas) {
+    private void agregar(List<VBox> secciones, VBox seccion) {
+        if (seccion != null) secciones.add(seccion);
+    }
+
+    private VBox seccion(String titulo, String icono, Button... tarjetas) {
+        List<Button> visibles = new ArrayList<>();
+        for (Button tarjeta : tarjetas) {
+            if (tarjeta != null) visibles.add(tarjeta);
+        }
+        if (visibles.isEmpty()) return null;
+
         FontIcon iconoSeccion = new FontIcon(icono);
         iconoSeccion.setIconSize(16);
         Label etiqueta = new Label(titulo, iconoSeccion);
         etiqueta.getStyleClass().add("reporte-seccion-titulo");
         FlowPane fila = new FlowPane(12, 12);
-        fila.getChildren().addAll(tarjetas);
+        fila.getChildren().addAll(visibles);
         return new VBox(10, etiqueta, fila);
     }
 
-    private Button tarjeta(String titulo, String descripcion, String icono, Runnable accion) {
+    private Button tarjeta(String permiso, String titulo, String descripcion, String icono, Runnable accion) {
+        if (permiso != null && !SesionActual.tienePermiso(permiso)) return null;
+
         FontIcon iconoCard = new FontIcon(icono);
         iconoCard.setIconSize(22);
 
