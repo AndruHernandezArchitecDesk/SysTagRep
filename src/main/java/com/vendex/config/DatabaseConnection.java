@@ -802,6 +802,60 @@ public class DatabaseConnection {
         } catch (SQLException e) { logIfPermissionDenied(e, "ensureSucursalSchema fk"); }
     }
 
+    /**
+     * Esquema de proformas (nota_venta) necesario para el historial y la reimpresión.
+     * Idempotente: repara bases con drift aunque Flyway no esté baselinado.
+     * Equivale a la migración V48.
+     */
+    public static void ensureNotaVentaSchema() {
+        // 1) Renombrar la FK antigua ANTES de agregar la nueva (si no, se pierde el enlace).
+        try (Connection con = getConnection(); java.sql.Statement st = con.createStatement()) {
+            st.execute("DO $$ BEGIN "
+                    + "IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' "
+                    + "AND table_name='nota_venta_detalle' AND column_name='nota_venta_id') "
+                    + "AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' "
+                    + "AND table_name='nota_venta_detalle' AND column_name='nota_venta_registro_id') THEN "
+                    + "ALTER TABLE public.nota_venta_detalle RENAME COLUMN nota_venta_id TO nota_venta_registro_id; "
+                    + "END IF; END $$");
+        } catch (SQLException e) {
+            logIfPermissionDenied(e, "ensureNotaVentaSchema rename");
+        }
+
+        String[] ddls = new String[]{
+            "ALTER TABLE public.nota_venta_registro ADD COLUMN IF NOT EXISTS fecha_registro TIMESTAMP",
+            "UPDATE public.nota_venta_registro SET fecha_registro = fecha WHERE fecha_registro IS NULL",
+            "ALTER TABLE public.nota_venta_detalle ADD COLUMN IF NOT EXISTS nota_venta_registro_id INTEGER",
+            "ALTER TABLE public.nota_venta_detalle ADD COLUMN IF NOT EXISTS subtotal NUMERIC(12,2)",
+            "ALTER TABLE public.nota_venta_detalle ADD COLUMN IF NOT EXISTS iva NUMERIC(12,2) DEFAULT 0",
+            "ALTER TABLE public.nota_venta_detalle ADD COLUMN IF NOT EXISTS descuento NUMERIC(12,2) DEFAULT 0",
+            "ALTER TABLE public.nota_venta_detalle ADD COLUMN IF NOT EXISTS total NUMERIC(12,2)",
+            "ALTER TABLE public.nota_venta_detalle ADD COLUMN IF NOT EXISTS forma_pago_id INTEGER",
+            "ALTER TABLE public.nota_venta_detalle ADD COLUMN IF NOT EXISTS fecha_registro TIMESTAMP",
+            "UPDATE public.nota_venta_detalle SET subtotal = COALESCE(subtotal, precio_total), "
+                    + "iva = COALESCE(iva, 0), descuento = COALESCE(descuento, 0), "
+                    + "total = COALESCE(total, precio_total), fecha_registro = COALESCE(fecha_registro, now()) "
+                    + "WHERE subtotal IS NULL OR iva IS NULL OR descuento IS NULL OR total IS NULL OR fecha_registro IS NULL",
+            "CREATE INDEX IF NOT EXISTS idx_nota_venta_registro_fecha ON public.nota_venta_registro (fecha DESC, id DESC)",
+            "CREATE INDEX IF NOT EXISTS idx_nota_venta_detalle_registro ON public.nota_venta_detalle (nota_venta_registro_id)"
+        };
+        try (Connection con = getConnection(); java.sql.Statement st = con.createStatement()) {
+            for (String sql : ddls) try { st.execute(sql); } catch (SQLException e) { logIfPermissionDenied(e, "ensureNotaVentaSchema"); }
+        } catch (SQLException e) {
+            logIfPermissionDenied(e, "ensureNotaVentaSchema conexión");
+        }
+
+        try (Connection con = getConnection(); java.sql.Statement st = con.createStatement()) {
+            for (String sql : new String[]{
+                "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.nota_venta_registro TO app_vendex",
+                "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.nota_venta_detalle TO app_vendex",
+                "GRANT USAGE, SELECT ON SEQUENCE public.nota_venta_registro_id_seq TO app_vendex",
+                "GRANT USAGE, SELECT ON SEQUENCE public.nota_venta_detalle_id_seq TO app_vendex"
+            }) try { st.execute(sql); } catch (SQLException e) { logIfPermissionDenied(e, "ensureNotaVentaSchema grant"); }
+        } catch (SQLException e) {
+            logIfPermissionDenied(e, "ensureNotaVentaSchema grants");
+        }
+    }
+
     /** Módulo de préstamos financieros (V38). Idempotente, con fallback HSQLDB para tests. */
     public static void ensurePrestamoSchema() {
         String[] ddls = new String[]{
@@ -845,8 +899,11 @@ public class DatabaseConnection {
 
     /**
      * Flyway migraciones versionadas. Corre solo si hay postgres.password disponible
-     * (solo host central). Usa usuario postgres, no app_vendex, con baseline manual por cliente.
-     * Si no hay password (clientes), no hace nada y deja ensure* fallback.
+     * (solo host central). Usa usuario postgres, no app_vendex.
+     * Las bases existentes sin flyway_schema_history se baselinan solas en V46
+     * (último esquema estable previo al historial de proformas) y luego se aplican
+     * V47/V48. Una base vacía ejecuta toda la cadena desde V1.
+     * Si no hay password (clientes), se omite y se usan los ensure* idempotentes.
      */
     public static void migrateWithFlywayIfAvailable() {
         if (DbConfig.esRemota()) {
@@ -865,7 +922,9 @@ public class DatabaseConnection {
             org.flywaydb.core.Flyway flyway = org.flywaydb.core.Flyway.configure()
                     .dataSource(url, "postgres", pgPass)
                     .locations("classpath:db/migration")
-                    .baselineOnMigrate(false) // manual por cliente: flyway baseline -baselineVersion=1
+                    .baselineOnMigrate(true)
+                    .baselineVersion("46")
+                    .baselineDescription("pre-flyway referencia V46")
                     .validateOnMigrate(true)
                     .outOfOrder(false)
                     .load();
@@ -873,11 +932,7 @@ public class DatabaseConnection {
             LOG.info("Flyway migrate OK: " + url);
         } catch (Exception e) {
             String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
-            if (msg.contains("baseline") || msg.contains("already baselined") || msg.contains("flyway_schema_history")) {
-                LOG.warning("Flyway baseline pendiente: ejecutar manual por cliente `flyway baseline -baselineVersion=1` con postgres. Detalle: " + e.getMessage());
-            } else if (msg.contains("already exists") || msg.contains("ya existe")) {
-                LOG.warning("Flyway V1 baseline ya existe en BD — ejecutar manual `flyway baseline -baselineVersion=1` en este cliente antes de primer migrate. Detalle: " + e.getMessage());
-            } else if (msg.contains("permission denied") || msg.contains("must be owner")) {
+            if (msg.contains("permission denied") || msg.contains("must be owner")) {
                 LOG.log(Level.WARNING, "Flyway requiere postgres migrador (CREATE): " + e.getMessage());
             } else {
                 LOG.log(Level.WARNING, "Flyway migrate fallo (se usara ensure* fallback): " + e.getMessage(), e);

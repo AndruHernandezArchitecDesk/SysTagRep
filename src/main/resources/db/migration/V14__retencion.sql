@@ -53,12 +53,16 @@ CREATE TABLE IF NOT EXISTS tabla_retencion (
 INSERT INTO secuencia_documento (tipo, prefijo, establecimiento, punto_emision, siguiente_numero) VALUES ('RETENCION','001','001','001',1) ON CONFLICT (tipo) DO NOTHING;
 
 -- Ejemplos vigentes desde 2026-03-01 (Res. NAC-DGERCGC26-00000009)
+-- El indice unico permite que la carga sea idempotente al reejecutar.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tabla_retencion_codigo
+    ON tabla_retencion (codigo_retencion, tipo, vigente_desde);
+
 INSERT INTO tabla_retencion (codigo_retencion, descripcion, tipo, porcentaje, vigente_desde) VALUES
-('303','Honorarios profesionales','1',10.00,'2026-03-01') ON CONFLICT DO NOTHING,
-('312','Transporte privado pasajeros','1',1.00,'2026-03-01') ON CONFLICT DO NOTHING,
-('725','IVA bienes','2',30.00,'2026-03-01') ON CONFLICT DO NOTHING,
-('723','IVA servicios','2',70.00,'2026-03-01') ON CONFLICT DO NOTHING,
-('322','Seguros y reaseguros','1',1.75,'2026-03-01') ON CONFLICT DO NOTHING
+('303','Honorarios profesionales','1',10.00,'2026-03-01'),
+('312','Transporte privado pasajeros','1',1.00,'2026-03-01'),
+('725','IVA bienes','2',30.00,'2026-03-01'),
+('723','IVA servicios','2',70.00,'2026-03-01'),
+('322','Seguros y reaseguros','1',1.75,'2026-03-01')
 ON CONFLICT DO NOTHING;
 
 CREATE INDEX IF NOT EXISTS idx_retencion_clave ON retencion_registro(clave_acceso);

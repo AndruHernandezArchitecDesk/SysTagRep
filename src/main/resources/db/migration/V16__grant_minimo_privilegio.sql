@@ -7,7 +7,6 @@
 -- 31 SERIAL → 31 sequences *_id_seq requieren USAGE
 -- Basado en LINEAMIENTO_GRANT_MINIMO_PRIVILEGIO.md
 -- =============================================================
-BEGIN;
 
 -- 0. Rol app_vendex (crear si no existe)
 DO $$
@@ -22,7 +21,10 @@ BEGIN
 END $$;
 
 -- Conexión y uso de schema (revocar CREATE para que ensure*Schema no corra como app_vendex)
-GRANT CONNECT ON DATABASE "dbVendex" TO app_vendex;
+DO $$
+BEGIN
+  EXECUTE format('GRANT CONNECT ON DATABASE %I TO app_vendex', current_database());
+END $$;
 GRANT USAGE ON SCHEMA public TO app_vendex;
 REVOKE CREATE ON SCHEMA public FROM app_vendex;
 
@@ -30,45 +32,72 @@ REVOKE CREATE ON SCHEMA public FROM app_vendex;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM app_vendex;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM app_vendex;
 
--- 2. Grants por categoría (ver docs/permisos_bd.md Tabla §2)
--- 2a. Catálogos con ABM completo (requieren DELETE)
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
-  marca, grupo, codigo, cliente, proveedor, vendedor,
-  perchero, ubicacion, ubicacion_percha
-TO app_vendex;
+-- 2. Grants por categoría (ver docs/permisos_bd.md Tabla §2).
+-- Tolerante a tablas que aún no existen: una instalación nueva ejecuta V1..V46
+-- y algunas tablas (ej. ubicacion_percha) se crean después de esta migración.
+-- Las tablas futuras quedan cubiertas por ALTER DEFAULT PRIVILEGES del paso 4.
+DO $$
+DECLARE
+  t text;
+  tablas_full text[] := ARRAY['marca','grupo','codigo','cliente','proveedor','vendedor','perchero','ubicacion','ubicacion_percha'];
+  tablas_tx text[]   := ARRAY['factura_registro','factura_detalle','nota_venta_registro','nota_venta_detalle','nota_credito_registro','nota_credito_detalle','nota_debito_registro','nota_debito_motivo','guia_remision_registro','guia_remision_destinatario','guia_remision_detalle','retencion_registro','retencion_documento_sustento','retencion_detalle','comprobantes_electronicos'];
+  tablas_cud text[]  := ARRAY['inventario','factura_proveedor','comprobante_temp','cuentas_por_cobrar','cuentas_por_pagar','caja_sesion','alertas'];
+  tablas_ins text[]  := ARRAY['caja_movimiento','historial_producto','logs','xml_enviados'];
+  tablas_num text[]  := ARRAY['secuencia_documento','secuenciales'];
+BEGIN
+  -- 2b. Catálogo solo lectura
+  IF to_regclass('public.tabla_retencion') IS NOT NULL THEN
+    EXECUTE 'GRANT SELECT ON TABLE public.tabla_retencion TO app_vendex';
+  END IF;
 
--- 2b. Catálogo solo lectura
-GRANT SELECT ON TABLE tabla_retencion TO app_vendex;
+  -- 2a. Catálogos con ABM completo (requieren DELETE)
+  FOREACH t IN ARRAY tablas_full LOOP
+    IF to_regclass('public.'||t) IS NOT NULL THEN
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.%I TO app_vendex', t);
+    END IF;
+  END LOOP;
 
--- 2c. Transaccionales base (SELECT/INSERT/UPDATE)
-GRANT SELECT, INSERT, UPDATE ON TABLE
-  factura_registro, factura_detalle,
-  nota_venta_registro, nota_venta_detalle,
-  nota_credito_registro, nota_credito_detalle,
-  nota_debito_registro, nota_debito_motivo,
-  guia_remision_registro, guia_remision_destinatario, guia_remision_detalle,
-  retencion_registro, retencion_documento_sustento, retencion_detalle,
-  comprobantes_electronicos
-TO app_vendex;
+  -- 2c. Transaccionales base (SELECT/INSERT/UPDATE)
+  FOREACH t IN ARRAY tablas_tx LOOP
+    IF to_regclass('public.'||t) IS NOT NULL THEN
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE public.%I TO app_vendex', t);
+    END IF;
+  END LOOP;
 
--- 2d. Transaccionales con DELETE requerido (inventario, comprobantes temp, caja, cuentas, alertas)
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
-  inventario, factura_proveedor, comprobante_temp,
-  cuentas_por_cobrar, cuentas_por_pagar,
-  caja_sesion, alertas
-TO app_vendex;
+  -- 2d. Transaccionales con DELETE requerido (inventario, comprobantes temp, caja, cuentas, alertas)
+  FOREACH t IN ARRAY tablas_cud LOOP
+    IF to_regclass('public.'||t) IS NOT NULL THEN
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.%I TO app_vendex', t);
+    END IF;
+  END LOOP;
 
--- 2e. Tablas con solo INSERT (+ SELECT donde DAO lo usa)
-GRANT SELECT, INSERT ON TABLE caja_movimiento, historial_producto, logs, xml_enviados TO app_vendex;
--- comprobantes_electronicos ya está en 2c con UPDATE (estado_sri)
+  -- 2e. Tablas con solo INSERT (+ SELECT donde DAO lo usa)
+  FOREACH t IN ARRAY tablas_ins LOOP
+    IF to_regclass('public.'||t) IS NOT NULL THEN
+      EXECUTE format('GRANT SELECT, INSERT ON TABLE public.%I TO app_vendex', t);
+    END IF;
+  END LOOP;
 
--- 2f. Secuencias / numeración (tabla, no SEQUENCE)
-GRANT SELECT, INSERT, UPDATE ON TABLE secuencia_documento, secuenciales TO app_vendex;
+  -- 2f. Secuencias / numeración (tabla, no SEQUENCE)
+  FOREACH t IN ARRAY tablas_num LOOP
+    IF to_regclass('public.'||t) IS NOT NULL THEN
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE public.%I TO app_vendex', t);
+    END IF;
+  END LOOP;
 
--- 2g. Sensibles
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE usuarios TO app_vendex;
-GRANT SELECT, UPDATE ON TABLE empresa TO app_vendex;
-GRANT SELECT, INSERT, UPDATE ON TABLE configuracion_email, certificado_estado TO app_vendex;
+  -- 2g. Sensibles
+  IF to_regclass('public.usuarios') IS NOT NULL THEN
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.usuarios TO app_vendex';
+  END IF;
+  IF to_regclass('public.empresa') IS NOT NULL THEN
+    EXECUTE 'GRANT SELECT, UPDATE ON TABLE public.empresa TO app_vendex';
+  END IF;
+  FOREACH t IN ARRAY ARRAY['configuracion_email','certificado_estado'] LOOP
+    IF to_regclass('public.'||t) IS NOT NULL THEN
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE public.%I TO app_vendex', t);
+    END IF;
+  END LOOP;
+END $$;
 
 -- 3. Sequences SERIAL (USAGE + SELECT para nextval)
 -- Todas las SERIAL crean *_id_seq implícitamente; GRANT USAGE necesario para INSERT sin id
@@ -82,7 +111,6 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ap
 -- 5. Nunca otorgar a app_vendex (explícito por documentación):
 -- TRUNCATE (solo postgres, reset_test_data.sql), CREATE ON SCHEMA, DELETE en tablas de auditoría logs/xml_enviados/historial_producto
 
-COMMIT;
 
 -- =============================================================
 -- Verificación post-migración (ejecutar como postgres):

@@ -14,5 +14,7 @@ CREATE TABLE IF NOT EXISTS ingreso_stock_movimiento (
 );
 CREATE INDEX IF NOT EXISTS idx_factura_proveedor_inventario ON factura_proveedor(inventario_id);
 CREATE INDEX IF NOT EXISTS idx_factura_proveedor_sucursal ON factura_proveedor(sucursal_id, numero_factura, proveedor_id);
+-- Bases existentes tienen inventario.estado; una instalación nueva no lo creaba.
+ALTER TABLE inventario ADD COLUMN IF NOT EXISTS estado BOOLEAN DEFAULT TRUE;
 CREATE INDEX IF NOT EXISTS idx_inventario_codigo_sucursal_normalizado
     ON inventario(sucursal_id, UPPER(TRIM(codigo))) WHERE estado=true;

@@ -11,9 +11,11 @@ CREATE TABLE IF NOT EXISTS vehiculo (
     vin_prefijo VARCHAR(8),
     pais_origen VARCHAR(50),
     tipo_vehiculo VARCHAR(30),
-    creado_en TIMESTAMP NOT NULL DEFAULT now(),
-    UNIQUE(marca, modelo, COALESCE(anio_desde,0), COALESCE(motor,''))
+    creado_en TIMESTAMP NOT NULL DEFAULT now()
 );
+-- UNIQUE con expresiones no se admite como constraint de tabla; se usa indice unico.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_vehiculo_clave
+    ON vehiculo (marca, modelo, COALESCE(anio_desde,0), COALESCE(motor,''));
 CREATE INDEX IF NOT EXISTS idx_vehiculo_marca_modelo ON vehiculo(marca, modelo);
 CREATE INDEX IF NOT EXISTS idx_vehiculo_anio ON vehiculo(anio_desde, anio_hasta);
 CREATE INDEX IF NOT EXISTS idx_vehiculo_vin ON vehiculo(vin_prefijo) WHERE vin_prefijo IS NOT NULL;

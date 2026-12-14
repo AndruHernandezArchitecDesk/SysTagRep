@@ -68,6 +68,7 @@ public class MainApp extends Application {
         DatabaseConnection.ensurePermisosGranularesSchema();
         DatabaseConnection.ensureComprobantePendienteSriSchema();
         DatabaseConnection.ensureSucursalSchema();
+        DatabaseConnection.ensureNotaVentaSchema();
         DatabaseConnection.ensureIngresoStockSchema();
         DatabaseConnection.ensureVehiculoSchema();
         DatabaseConnection.ensureAccesoDirectoSchema();

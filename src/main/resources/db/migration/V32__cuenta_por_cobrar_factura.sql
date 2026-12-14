@@ -4,13 +4,22 @@
 -- los ids la insercion falla: "violates foreign key cuentas_por_cobrar_nota_venta_id_fkey".
 -- Fix: columna factura_registro_id NULL con FK a factura_registro(id). Proformas siguen
 -- usando nota_venta_id; facturas usan factura_registro_id con nota_venta_id NULL.
-
-ALTER TABLE cuentas_por_cobrar ADD COLUMN IF NOT EXISTS factura_registro_id INTEGER REFERENCES factura_registro(id);
-CREATE INDEX IF NOT EXISTS idx_cpc_factura_registro ON cuentas_por_cobrar(factura_registro_id);
+-- Nota: cuentas_por_cobrar nace en bases existentes (no en V1). Si aún no existe,
+-- esta migración no falla; el esquema se completa con ensure* / V49.
 
 DO $$
 BEGIN
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='app_vendex') THEN
-        GRANT SELECT, INSERT, UPDATE ON TABLE cuentas_por_cobrar TO app_vendex;
+    IF to_regclass('public.cuentas_por_cobrar') IS NOT NULL THEN
+        ALTER TABLE public.cuentas_por_cobrar
+            ADD COLUMN IF NOT EXISTS factura_registro_id INTEGER REFERENCES public.factura_registro(id);
+        EXECUTE 'CREATE INDEX IF NOT EXISTS idx_cpc_factura_registro ON public.cuentas_por_cobrar(factura_registro_id)';
+    END IF;
+END $$;
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='app_vendex')
+       AND to_regclass('public.cuentas_por_cobrar') IS NOT NULL THEN
+        EXECUTE 'GRANT SELECT, INSERT, UPDATE ON TABLE public.cuentas_por_cobrar TO app_vendex';
     END IF;
 END $$;
