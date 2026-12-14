@@ -787,6 +787,20 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(25)
+    void cargaReportesHomeViewConSecciones() throws Exception {
+        Object controller = cargar("/view/ReportesHomeView.fxml");
+        assertNotNull(controller, "controller ReportesHomeController");
+        java.lang.reflect.Field f = controller.getClass().getDeclaredField("contenedorSecciones");
+        f.setAccessible(true);
+        Object contenedor = f.get(controller);
+        assertNotNull(contenedor, "contenedorSecciones cableado desde FXML");
+        javafx.scene.layout.VBox secciones = (javafx.scene.layout.VBox) contenedor;
+        org.junit.jupiter.api.Assertions.assertEquals(5, secciones.getChildren().size(),
+                "secciones visibles: Dashboards, Ventas, Compras, Inventario y Alertas");
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null

@@ -195,6 +195,16 @@ public class MainController implements Initializable {
         cargarVista("/view/AlertaView.fxml");
     }
 
+    /** Abre una vista en ventana propia (modo módulo). Respeta permisos. */
+    public void abrirVista(String ruta) {
+        cargarVista(ruta);
+    }
+
+    /** Reemplaza el contenido del contenedor principal (modo pantalla de inicio). */
+    public void abrirVistaPrincipal(String ruta) {
+        cargarVistaPrincipal(ruta);
+    }
+
     private void mostrarUsuarioSesion() {
         if (LoginController.usuarioAutenticado == null) return;
         String apellido = LoginController.usuarioAutenticado.getApellido();
@@ -212,6 +222,11 @@ public class MainController implements Initializable {
     @FXML
     private void irAlertas() {
         abrirAlertas();
+    }
+
+    @FXML
+    private void irReporteria() {
+        cargarVistaPrincipal("/view/ReportesHomeView.fxml");
     }
 
     @FXML
@@ -1184,6 +1199,7 @@ public class MainController implements Initializable {
     private void conectarControladorVista(Object controller) {
         if (controller instanceof DashboardController dashboard) dashboard.setMainController(this);
         else if (controller instanceof Dashboard2Controller dashboard2) dashboard2.setMainController(this);
+        else if (controller instanceof ReportesHomeController reporteria) reporteria.setMainController(this);
     }
 
     private Stage ventanaPrincipal() {
@@ -1503,6 +1519,7 @@ public class MainController implements Initializable {
             case "Cliente" -> "Clientes";
             case "Proveedor" -> "Proveedores";
             case "Dashboard2" -> "Dashboard 2";
+            case "ReportesHome" -> "Centro de reportes";
             default -> archivo.replaceAll("([a-z])([A-Z])", "$1 $2");
         };
     }

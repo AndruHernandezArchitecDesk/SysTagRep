@@ -17,6 +17,8 @@ public final class CatalogoVistas {
     static {
         Map<String, String> m = new LinkedHashMap<>();
         m.put("Comprobantes", "/view/NotaVentaView.fxml");
+        m.put("Reportería", "/view/ReportesHomeView.fxml");
+        m.put("Centro de reportes", "/view/ReportesHomeView.fxml");
         m.put("Ingreso de Facturas", "/view/IngresoMercaderiaView.fxml");
         m.put("Compras Registradas", "/view/FacturasIngresadasView.fxml");
         m.put("Proformas", "/view/NotaVentaView.fxml");

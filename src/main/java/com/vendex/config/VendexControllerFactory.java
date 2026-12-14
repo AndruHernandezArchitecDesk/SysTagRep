@@ -72,6 +72,7 @@ public class VendexControllerFactory implements Callback<Class<?>, Object> {
             if (type == UsuarioController.class) return new UsuarioController(ctx);
             if (type == VendedorController.class) return new VendedorController(ctx);
             // Controllers sin dependencias (sin inyección): ctor vacío explícito
+            if (type == ReportesHomeController.class) return new ReportesHomeController();
             if (type == DbSetupWizardController.class) return new DbSetupWizardController();
             if (type == LicenseActivatorController.class) return new LicenseActivatorController();
             if (type == TerminosController.class) return new TerminosController();

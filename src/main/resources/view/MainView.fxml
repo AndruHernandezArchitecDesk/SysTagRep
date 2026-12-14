@@ -132,12 +132,6 @@
                                 </graphic>
                                 <tooltip><Tooltip text="Emisión de proformas/comprobantes de venta a clientes"/></tooltip>
                             </Button>
-                            <Button text="Historial Proformas" onAction="#irHistorialProforma" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                                <graphic>
-                                    <FontIcon iconLiteral="fas-history" iconSize="14"/>
-                                </graphic>
-                                <tooltip><Tooltip text="Historial de proformas emitidas con reimpresión de PDF"/></tooltip>
-                            </Button>
                             <Button text="Facturas de Venta" onAction="#irFactura" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
                                 <graphic>
                                     <FontIcon iconLiteral="fas-file-invoice-dollar" iconSize="14"/>
@@ -168,17 +162,11 @@
                                 </graphic>
                                 <tooltip><Tooltip text="Emisión y gestión de retenciones de impuestos"/></tooltip>
                             </Button>
-                            <Button text="Seguimiento SRI" onAction="#irSeguimientoSri" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                            <Button text="Seguimiento SRI" onAction="#irSeguimientoSri" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
                                 <graphic>
                                     <FontIcon iconLiteral="fas-satellite-dish" iconSize="14"/>
                                 </graphic>
                                 <tooltip><Tooltip text="Consulta del estado de autorización de comprobantes en el SRI"/></tooltip>
-                            </Button>
-                            <Button text="Reporte de Ventas" onAction="#irComprobanteVentaReporte" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
-                                <graphic>
-                                    <FontIcon iconLiteral="fas-clipboard-list" iconSize="14"/>
-                                </graphic>
-                                <tooltip><Tooltip text="Reporte y listado de comprobantes de venta emitidos"/></tooltip>
                             </Button>
                         </VBox>
                     </VBox>
@@ -265,50 +253,31 @@
                         <tooltip><Tooltip text="Apertura, cierre y movimiento de caja diaria"/></tooltip>
                     </Button>
 
-                    <!-- Historial -->
+                    <!-- Reportería -->
                     <VBox spacing="0" styleClass="nav-group-vbox">
                         <HBox alignment="CENTER_LEFT" spacing="0" styleClass="nav-group-header">
-                            <Button text="Historial" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irHistorialVentas">
+                            <Button text="Reportería" styleClass="nav-group" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 0 4 12; -fx-font-weight: bold;" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#irReporteria">
                                 <graphic>
-                                    <FontIcon iconLiteral="fas-history" iconSize="16"/>
+                                    <FontIcon iconLiteral="fas-chart-pie" iconSize="16"/>
                                 </graphic>
+                                <tooltip><Tooltip text="Consultas, historiales, reportes y análisis del negocio"/></tooltip>
                             </Button>
                             <Button styleClass="nav-collapse-btn" onAction="#toggleGrupo" style="-fx-padding: 10 12 4 8;">
                                 <graphic>
                                     <FontIcon iconLiteral="fas-chevron-down" iconSize="12"/>
                                 </graphic>
-                                <tooltip><Tooltip text="Expandir o contraer Historial"/></tooltip>
+                                <tooltip><Tooltip text="Expandir o contraer Reportería"/></tooltip>
                             </Button>
                         </HBox>
-                        <VBox fx:id="grupoHistorial" spacing="0" styleClass="nav-group-items" visible="false" managed="false">
-                            <Button text="Historial de Productos" onAction="#irHistorialProductos" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                        <VBox fx:id="grupoReporteria" spacing="0" styleClass="nav-group-items" visible="false" managed="false">
+                            <Button text="Centro de reportes" onAction="#irReporteria" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
                                 <graphic>
-                                    <FontIcon iconLiteral="fas-box-open" iconSize="14"/>
+                                    <FontIcon iconLiteral="fas-clipboard-list" iconSize="14"/>
                                 </graphic>
-                                <tooltip><Tooltip text="Historial de movimientos, precios y modificaciones de productos"/></tooltip>
-                            </Button>
-                            <Button text="Historial de Ventas" onAction="#irHistorialVentas" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                                <graphic>
-                                    <FontIcon iconLiteral="fas-shopping-cart" iconSize="14"/>
-                                </graphic>
-                                <tooltip><Tooltip text="Registro histórico de ventas y comprobantes emitidos"/></tooltip>
-                            </Button>
-                            <Button text="Historial de Compras" onAction="#irHistorialCompras" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
-                                <graphic>
-                                    <FontIcon iconLiteral="fas-truck-loading" iconSize="14"/>
-                                </graphic>
-                                <tooltip><Tooltip text="Registro histórico de compras y facturas de ingreso"/></tooltip>
+                                <tooltip><Tooltip text="Dashboards, ventas, compras, inventario y alertas en un solo lugar"/></tooltip>
                             </Button>
                         </VBox>
                     </VBox>
-
-                    <!-- Alertas -->
-                    <Button text="Alertas" onAction="#irAlertas" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 10 12 10 12;">
-                        <graphic>
-                            <FontIcon iconLiteral="fas-bell" iconSize="16"/>
-                        </graphic>
-                        <tooltip><Tooltip text="Visualización de alertas activas del sistema (stock, certificados, SRI)"/></tooltip>
-                    </Button>
 
                     <!-- Administración -->
                     <VBox spacing="0" styleClass="nav-group-vbox">
@@ -456,17 +425,11 @@
                         </graphic>
                         <tooltip><Tooltip text="Configurar Gemini u OpenAI para Vetxi, o NVIDIA para generación de código"/></tooltip>
                     </Button>
-                    <Button text="Cuotas y consumo de IA" onAction="#irConsumoIa" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
+                    <Button text="Cuotas y consumo de IA" onAction="#irConsumoIa" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 10 24;">
                         <graphic>
                             <FontIcon iconLiteral="fas-chart-line" iconSize="16"/>
                         </graphic>
                         <tooltip><Tooltip text="Tokens, costos y capacidad de la licencia de Vetxi AI"/></tooltip>
-                    </Button>
-                    <Button text="Análisis IA" onAction="#irAnalisisIa" styleClass="nav-item" style="-fx-alignment: CENTER_LEFT; -fx-padding: 6 12 6 24;">
-                        <graphic>
-                            <FontIcon iconLiteral="fas-chart-pie" iconSize="16"/>
-                        </graphic>
-                        <tooltip><Tooltip text="Rotación, agotamiento, márgenes y tendencias con periodos y limitaciones"/></tooltip>
                     </Button>
                 </VBox>
             </ScrollPane>

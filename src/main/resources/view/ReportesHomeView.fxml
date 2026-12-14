@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.vendex.controller.ReportesHomeController"
+            prefHeight="640.0" prefWidth="1000.0" style="-fx-padding: 14">
+    <top>
+        <VBox spacing="4" style="-fx-padding: 0 0 12 0">
+            <Label text="Centro de reportes" styleClass="titulo">
+                <graphic><FontIcon iconLiteral="fas-chart-pie" styleClass="titulo-icono"/></graphic>
+            </Label>
+            <Label text="Consultas, historiales y análisis del negocio. Reportería es solo lectura."
+                   style="-fx-opacity: 0.78; -fx-font-size: 12px;"/>
+        </VBox>
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+            <VBox fx:id="contenedorSecciones" spacing="20" style="-fx-padding: 4 6 16 4"/>
+        </ScrollPane>
+    </center>
+</BorderPane>
