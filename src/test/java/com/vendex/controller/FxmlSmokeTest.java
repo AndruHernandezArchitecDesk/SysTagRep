@@ -824,8 +824,8 @@ class FxmlSmokeTest {
             Object contenedor = f.get(controller);
             assertNotNull(contenedor, "contenedorSecciones cableado desde FXML");
             javafx.scene.layout.VBox secciones = (javafx.scene.layout.VBox) contenedor;
-            org.junit.jupiter.api.Assertions.assertEquals(6, secciones.getChildren().size(),
-                    "secciones visibles: Dashboards, Ventas, Compras, Inventario, Financiero y Alertas");
+            org.junit.jupiter.api.Assertions.assertEquals(7, secciones.getChildren().size(),
+                    "secciones visibles: Dashboards, Ventas, Compras, Inventario, Financiero, Tributario y Alertas");
         } finally {
             com.vendex.util.SesionActual.cerrar();
         }
@@ -876,6 +876,36 @@ class FxmlSmokeTest {
             javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
             org.junit.jupiter.api.Assertions.assertEquals(11, tabla.getColumns().size(),
                     "columnas definidas por CierreCajaController");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
+    @Test
+    @Order(28)
+    void cargaComprobanteEstadoViewConFiltrosTributarios() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_TRIBUTARIO"));
+        try {
+            Object controller = cargar("/view/ComprobanteEstadoView.fxml");
+            assertNotNull(controller, "controller ComprobanteEstadoController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "cmbTipo", "cmbEstado"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(7, tabla.getColumns().size(),
+                    "columnas definidas por ComprobanteEstadoController");
         } finally {
             com.vendex.util.SesionActual.cerrar();
         }

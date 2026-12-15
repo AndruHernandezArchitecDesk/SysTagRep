@@ -1127,6 +1127,7 @@ public class MainController implements Initializable {
             case "/view/HistorialCompraView.fxml" -> "REPORTE_COMPRAS";
             case "/view/HistorialProductoView.fxml" -> "REPORTE_INVENTARIO";
             case "/view/CierreCajaView.fxml" -> "REPORTE_FINANCIERO";
+            case "/view/ComprobanteEstadoView.fxml" -> "REPORTE_TRIBUTARIO";
             default -> null;
         };
         if (perm == null) return true;
