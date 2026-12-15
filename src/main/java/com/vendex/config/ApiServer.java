@@ -67,6 +67,8 @@ public class ApiServer {
         CuentaPorCobrarApiController cuentaCtrl = new CuentaPorCobrarApiController(ctx);
         NotaVentaApiController notaVentaCtrl = new NotaVentaApiController(ctx);
         ProformaApiController proformaCtrl = new ProformaApiController(ctx);
+        com.vendex.controller.api.ReporteCajaApiController reporteCajaCtrl =
+                new com.vendex.controller.api.ReporteCajaApiController(ctx);
         NotaCreditoApiController notaCreditoCtrl = new NotaCreditoApiController(ctx);
         GuiaRemisionApiController guiaCtrl = new GuiaRemisionApiController(ctx);
         HistorialProductoApiController historialCtrl = new HistorialProductoApiController(ctx);
@@ -275,6 +277,9 @@ public class ApiServer {
 
         app.get("/api/proformas", proformaCtrl::listar);
         app.get("/api/proformas/{id}", proformaCtrl::obtener);
+
+        app.get("/api/reportes/cierres-caja", reporteCajaCtrl::listar);
+        app.get("/api/reportes/cierres-caja/usuarios", reporteCajaCtrl::usuarios);
 
         app.get("/api/nota-credito", notaCreditoCtrl::listar);
         app.get("/api/nota-credito/{id}", notaCreditoCtrl::obtenerPorId);

@@ -824,8 +824,8 @@ class FxmlSmokeTest {
             Object contenedor = f.get(controller);
             assertNotNull(contenedor, "contenedorSecciones cableado desde FXML");
             javafx.scene.layout.VBox secciones = (javafx.scene.layout.VBox) contenedor;
-            org.junit.jupiter.api.Assertions.assertEquals(5, secciones.getChildren().size(),
-                    "secciones visibles: Dashboards, Ventas, Compras, Inventario y Alertas");
+            org.junit.jupiter.api.Assertions.assertEquals(6, secciones.getChildren().size(),
+                    "secciones visibles: Dashboards, Ventas, Compras, Inventario, Financiero y Alertas");
         } finally {
             com.vendex.util.SesionActual.cerrar();
         }
@@ -847,6 +847,35 @@ class FxmlSmokeTest {
             javafx.scene.layout.VBox secciones = (javafx.scene.layout.VBox) f.get(controller);
             org.junit.jupiter.api.Assertions.assertEquals(3, secciones.getChildren().size(),
                     "BODEGUERO ve Compras, Inventario y Alertas");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
+    @Test
+    @Order(27)
+    void cargaCierreCajaViewConFiltrosYExportacion() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_FINANCIERO"));
+        try {
+            Object controller = cargar("/view/CierreCajaView.fxml");
+            assertNotNull(controller, "controller CierreCajaController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte base");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(11, tabla.getColumns().size(),
+                    "columnas definidas por CierreCajaController");
         } finally {
             com.vendex.util.SesionActual.cerrar();
         }

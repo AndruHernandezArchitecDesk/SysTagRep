@@ -65,6 +65,10 @@ public class ReportesHomeController implements Initializable {
                 tarjeta("REPORTE_INVENTARIO", "Historial de productos", "Movimientos, precios y modificaciones",
                         "fas-box-open", () -> abrirVista("/view/HistorialProductoView.fxml"))
         ));
+        agregar(secciones, seccion("Financiero", "fas-coins",
+                tarjeta("REPORTE_FINANCIERO", "Cierres de caja", "Apertura, ingresos, egresos, arqueo y diferencia",
+                        "fas-cash-register", () -> abrirVista("/view/CierreCajaView.fxml"))
+        ));
         // Alertas es operativa (también vive en la campana del encabezado):
         // se muestra sin permiso específico de reportes.
         agregar(secciones, seccion("Alertas", "fas-bell",

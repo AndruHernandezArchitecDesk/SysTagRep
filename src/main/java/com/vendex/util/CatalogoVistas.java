@@ -24,6 +24,8 @@ public final class CatalogoVistas {
         m.put("Proformas", "/view/NotaVentaView.fxml");
         m.put("Historial Proformas", "/view/HistorialProformaView.fxml");
         m.put("Historial de Proformas", "/view/HistorialProformaView.fxml");
+        m.put("Cierres de Caja", "/view/CierreCajaView.fxml");
+        m.put("Cierres de caja", "/view/CierreCajaView.fxml");
         m.put("Facturas de Venta", "/view/FacturaView.fxml");
         m.put("Notas de Crédito", "/view/NotaCreditoView.fxml");
         m.put("Notas de Débito", "/view/NotaDebitoView.fxml");

@@ -149,6 +149,10 @@ public abstract class ReporteBaseController<T> implements Initializable {
     protected void configurarAcciones(HBox acciones) {
     }
 
+    /** Permite añadir filtros propios a la barra común (por ejemplo, usuario). */
+    protected void configurarFiltros(FlowPane filtros) {
+    }
+
     /** Permite añadir nodos extra al cuerpo (por ejemplo, una tabla de detalle). */
     protected void configurarCuerpo(VBox cuerpo) {
     }
@@ -248,6 +252,7 @@ public abstract class ReporteBaseController<T> implements Initializable {
                 new FontIcon("fas-search"), txtBuscar,
                 btnActualizar);
         barra.setAlignment(Pos.CENTER_LEFT);
+        configurarFiltros(barra);
         return barra;
     }
 
