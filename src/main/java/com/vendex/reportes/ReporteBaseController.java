@@ -1,7 +1,9 @@
 package com.vendex.reportes;
 
 import com.vendex.config.AppContext;
+import com.vendex.model.Empresa;
 import com.vendex.model.Sucursal;
+import com.vendex.model.Usuario;
 import com.vendex.util.SesionActual;
 import com.vendex.util.SortTable;
 import javafx.animation.PauseTransition;
@@ -12,6 +14,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -29,15 +32,15 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.concurrent.Task;
+import javafx.stage.FileChooser;
 import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.io.File;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -60,9 +63,6 @@ import java.util.ResourceBundle;
  */
 public abstract class ReporteBaseController<T> implements Initializable {
 
-    protected static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    protected static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
     protected final AppContext ctx;
 
     @FXML protected VBox zonaCabecera;
@@ -78,6 +78,8 @@ public abstract class ReporteBaseController<T> implements Initializable {
     protected Button btnAnterior;
     protected Button btnSiguiente;
     protected Button btnActualizar;
+    protected Button btnExportarExcel;
+    protected Button btnExportarPdf;
     protected Label lblPaginaInfo;
     protected Label lblTotales;
     protected ProgressIndicator progreso;
@@ -93,6 +95,7 @@ public abstract class ReporteBaseController<T> implements Initializable {
     private final PauseTransition esperaBusqueda = new PauseTransition(Duration.millis(350));
     private boolean ajustandoFechas;
     private boolean ajustandoSucursal;
+    private boolean exportando;
 
     protected ReporteBaseController(AppContext ctx) {
         this.ctx = ctx;
@@ -117,6 +120,14 @@ public abstract class ReporteBaseController<T> implements Initializable {
     /** Texto de la fila de totales. Si devuelve vacío, la fila se oculta. */
     protected String resumenTotales(List<T> items) {
         return "";
+    }
+
+    /**
+     * Texto de totales para la exportación. Por defecto reutiliza el de pantalla,
+     * pero un reporte puede ajustarlo cuando el texto dice "página".
+     */
+    protected String resumenTotalesExportacion(List<T> items) {
+        return resumenTotales(items);
     }
 
     /**
@@ -175,6 +186,12 @@ public abstract class ReporteBaseController<T> implements Initializable {
         HBox acciones = new HBox(10);
         acciones.setAlignment(Pos.CENTER_RIGHT);
         configurarAcciones(acciones);
+
+        btnExportarExcel = new Button("Excel", new FontIcon("fas-file-excel"));
+        btnExportarExcel.setOnAction(e -> exportar(false));
+        btnExportarPdf = new Button("PDF", new FontIcon("fas-file-pdf"));
+        btnExportarPdf.setOnAction(e -> exportar(true));
+        acciones.getChildren().addAll(btnExportarExcel, btnExportarPdf);
 
         Region espacio = new Region();
         HBox.setHgrow(espacio, Priority.ALWAYS);
@@ -271,8 +288,8 @@ public abstract class ReporteBaseController<T> implements Initializable {
                         setStyle("");
                         return;
                     }
-                    setText(formatear(valor, spec.tipo()));
-                    setStyle(alineacion(spec.tipo()));
+                    setText(ColumnaReporte.formatear(valor, spec.tipo()));
+                    setStyle(ColumnaReporte.alineacion(spec.tipo()));
                 }
             });
             tblReporte.getColumns().add(columna);
@@ -417,6 +434,147 @@ public abstract class ReporteBaseController<T> implements Initializable {
         hilo.start();
     }
 
+    // ------------------------------------------------------------------
+    // Exportación
+    // ------------------------------------------------------------------
+
+    private void exportar(boolean pdf) {
+        if (exportando) return;
+        File destino = elegirDestino(pdf);
+        if (destino == null) return;
+
+        final LocalDate desde = dpDesde.getValue();
+        final LocalDate hasta = dpHasta.getValue();
+        final String texto = txtBuscar.getText();
+        final Integer sucursal = sucursalId();
+        final String sucursalNombre = cmbSucursal.getValue() != null
+                ? cmbSucursal.getValue().toString() : "";
+        final String usuario = usuarioActual();
+        final String titulo = titulo();
+        final List<ColumnaReporte<T>> columnas = columnas();
+        final File archivo = destino;
+        final boolean esPdf = pdf;
+
+        exportando = true;
+        mostrarCargando(true);
+        btnExportarExcel.setDisable(true);
+        btnExportarPdf.setDisable(true);
+
+        Task<Void> tarea = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                List<T> todos = cargarTodos(desde, hasta, texto, sucursal);
+                ContextoExportacion contexto = new ContextoExportacion(
+                        titulo, desde, hasta, sucursalNombre, texto, usuario,
+                        LocalDateTime.now(), empresa());
+                String resumen = resumenTotalesExportacion(todos);
+                if (esPdf) {
+                    ExportadorPdf.exportar(archivo, contexto, columnas, todos, resumen);
+                } else {
+                    ExportadorExcel.exportar(archivo, contexto, columnas, todos, resumen);
+                }
+                return null;
+            }
+        };
+
+        tarea.setOnSucceeded(e -> {
+            terminarExportacion();
+            Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+            alerta.setTitle("Exportación completada");
+            alerta.setHeaderText("Reporte exportado");
+            alerta.setContentText("Archivo generado:\n" + archivo.getAbsolutePath());
+            alerta.showAndWait();
+        });
+
+        tarea.setOnFailed(e -> {
+            terminarExportacion();
+            Throwable error = tarea.getException();
+            Alert alerta = new Alert(Alert.AlertType.ERROR);
+            alerta.setTitle("Error al exportar");
+            alerta.setHeaderText("No se pudo generar el archivo");
+            alerta.setContentText(error != null && error.getMessage() != null
+                    ? error.getMessage() : "Error desconocido");
+            alerta.showAndWait();
+        });
+
+        Thread hilo = new Thread(tarea, "reporte-exportacion");
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    private void terminarExportacion() {
+        exportando = false;
+        mostrarCargando(false);
+        actualizarTotales();
+        if (btnExportarExcel != null) btnExportarExcel.setDisable(false);
+        if (btnExportarPdf != null) btnExportarPdf.setDisable(false);
+    }
+
+    /** Recorre todas las páginas del filtro actual para exportar el resultado completo. */
+    private List<T> cargarTodos(LocalDate desde, LocalDate hasta, String texto, Integer sucursalId) {
+        final int lote = 500;
+        List<T> todos = new ArrayList<>();
+        int total = Integer.MAX_VALUE;
+        for (int pagina = 1; pagina <= 2000 && todos.size() < total; pagina++) {
+            PaginaReporte<T> p = consultar(new ReporteFiltro(desde, hasta, texto, sucursalId, pagina, lote));
+            if (p == null || p.items().isEmpty()) break;
+            todos.addAll(p.items());
+            total = p.total();
+        }
+        return todos;
+    }
+
+    private Empresa empresa() {
+        try {
+            List<Empresa> empresas = ctx.empresaDAO.listar();
+            return empresas != null && !empresas.isEmpty() ? empresas.get(0) : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String usuarioActual() {
+        Usuario u = SesionActual.getUsuario();
+        if (u == null) return "";
+        String nombre = ((u.getNombre() != null ? u.getNombre() : "") + " "
+                + (u.getApellido() != null ? u.getApellido() : "")).trim();
+        if (!nombre.isEmpty()) return nombre;
+        return u.getUsername() != null ? u.getUsername() : "";
+    }
+
+    private File elegirDestino(boolean pdf) {
+        FileChooser fc = new FileChooser();
+        fc.setTitle(pdf ? "Exportar reporte a PDF" : "Exportar reporte a Excel");
+        fc.setInitialFileName(nombreArchivo(pdf));
+        if (pdf) {
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF (*.pdf)", "*.pdf"));
+        } else {
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
+        }
+        File archivo = fc.showSaveDialog(tblReporte.getScene() != null
+                ? tblReporte.getScene().getWindow() : null);
+        if (archivo == null) return null;
+        String extension = pdf ? ".pdf" : ".xlsx";
+        if (!archivo.getName().toLowerCase().endsWith(extension)) {
+            File padre = archivo.getParentFile();
+            archivo = padre != null
+                    ? new File(padre, archivo.getName() + extension)
+                    : new File(archivo.getAbsolutePath() + extension);
+        }
+        return archivo;
+    }
+
+    private String nombreArchivo(boolean pdf) {
+        String base = titulo().replaceAll("[^A-Za-z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+        if (base.isBlank()) base = "Reporte";
+        LocalDate desde = dpDesde.getValue();
+        LocalDate hasta = dpHasta.getValue();
+        if (desde != null) base += "_" + desde;
+        if (hasta != null && !hasta.equals(desde)) base += "_" + hasta;
+        return base + (pdf ? ".pdf" : ".xlsx");
+    }
+
     private void cargarSucursales() {
         Task<List<Sucursal>> tarea = new Task<>() {
             @Override
@@ -522,30 +680,6 @@ public abstract class ReporteBaseController<T> implements Initializable {
         } finally {
             ajustandoFechas = false;
         }
-    }
-
-    private static String formatear(Object valor, ColumnaReporte.Tipo tipo) {
-        return switch (tipo) {
-            case MONEDA -> {
-                BigDecimal numero = valor instanceof BigDecimal b
-                        ? b : BigDecimal.valueOf(((Number) valor).doubleValue());
-                yield "$" + numero.setScale(2, RoundingMode.HALF_UP);
-            }
-            case ENTERO -> valor instanceof Number n ? String.valueOf(n.longValue()) : String.valueOf(valor);
-            case FECHA -> valor instanceof LocalDateTime f
-                    ? f.toLocalDate().format(FECHA) : ((LocalDate) valor).format(FECHA);
-            case FECHA_HORA -> valor instanceof LocalDateTime f
-                    ? f.format(FECHA_HORA) : ((LocalDate) valor).atStartOfDay().format(FECHA_HORA);
-            case TEXTO -> String.valueOf(valor);
-        };
-    }
-
-    private static String alineacion(ColumnaReporte.Tipo tipo) {
-        return switch (tipo) {
-            case MONEDA, ENTERO -> "-fx-alignment: CENTER_RIGHT;";
-            case FECHA, FECHA_HORA -> "-fx-alignment: CENTER;";
-            case TEXTO -> "-fx-alignment: CENTER_LEFT;";
-        };
     }
 
     /** Nodo de utilidad para que los reportes armen acciones con el mismo estilo. */

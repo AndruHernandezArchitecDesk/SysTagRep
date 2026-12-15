@@ -793,7 +793,8 @@ class FxmlSmokeTest {
         assertNotNull(controller, "controller HistorialProformaController");
         for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
                 "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
-                "lblPaginaInfo", "lblTotales", "btnReimprimir"}) {
+                "lblPaginaInfo", "lblTotales", "btnReimprimir",
+                "btnExportarExcel", "btnExportarPdf"}) {
             java.lang.reflect.Field f = campo(controller, campo);
             f.setAccessible(true);
             assertNotNull(f.get(controller), campo + " cableado desde el reporte base");

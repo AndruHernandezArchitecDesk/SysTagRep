@@ -109,11 +109,21 @@ public class HistorialProformaController extends ReporteBaseController<ProformaR
     @Override
     protected String resumenTotales(List<ProformaResumen> items) {
         if (items == null || items.isEmpty()) return "Sin resultados en el período.";
+        return "Total de la página: " + total(items);
+    }
+
+    @Override
+    protected String resumenTotalesExportacion(List<ProformaResumen> items) {
+        if (items == null || items.isEmpty()) return "Sin resultados en el período.";
+        return "Total del período: " + total(items);
+    }
+
+    private static String total(List<ProformaResumen> items) {
         BigDecimal total = items.stream()
                 .map(ProformaResumen::getTotal)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return "Total de la página: $" + total.setScale(2, RoundingMode.HALF_UP)
+        return "$" + total.setScale(2, RoundingMode.HALF_UP)
                 + "  ·  " + items.size() + " proformas";
     }
 
