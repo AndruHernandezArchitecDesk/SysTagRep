@@ -75,7 +75,10 @@ public class ReportesHomeController implements Initializable {
                         "fas-clipboard-check", () -> abrirVista("/view/ComprobanteEstadoView.fxml")),
                 tarjeta("REPORTE_TRIBUTARIO", "Resumen de IVA",
                         "IVA de ventas, notas de crédito y compras por mes",
-                        "fas-percent", () -> abrirVista("/view/ResumenIvaView.fxml"))
+                        "fas-percent", () -> abrirVista("/view/ResumenIvaView.fxml")),
+                tarjeta("REPORTE_TRIBUTARIO", "Retenciones emitidas",
+                        "Retenciones por proveedor, sustento, porcentaje y valor",
+                        "fas-file-contract", () -> abrirVista("/view/RetencionReporteView.fxml"))
         ));
         // Alertas es operativa (también vive en la campana del encabezado):
         // se muestra sin permiso específico de reportes.

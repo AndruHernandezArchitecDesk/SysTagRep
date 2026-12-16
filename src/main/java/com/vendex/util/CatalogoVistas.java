@@ -28,6 +28,7 @@ public final class CatalogoVistas {
         m.put("Cierres de caja", "/view/CierreCajaView.fxml");
         m.put("Comprobantes por estado", "/view/ComprobanteEstadoView.fxml");
         m.put("Resumen de IVA", "/view/ResumenIvaView.fxml");
+        m.put("Retenciones emitidas", "/view/RetencionReporteView.fxml");
         m.put("Facturas de Venta", "/view/FacturaView.fxml");
         m.put("Notas de Crédito", "/view/NotaCreditoView.fxml");
         m.put("Notas de Débito", "/view/NotaDebitoView.fxml");
