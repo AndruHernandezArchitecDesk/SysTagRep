@@ -1130,6 +1130,7 @@ public class MainController implements Initializable {
             case "/view/ComprobanteEstadoView.fxml" -> "REPORTE_TRIBUTARIO";
             case "/view/ResumenIvaView.fxml" -> "REPORTE_TRIBUTARIO";
             case "/view/RetencionReporteView.fxml" -> "REPORTE_TRIBUTARIO";
+            case "/view/AnexoContadorView.fxml" -> "REPORTE_TRIBUTARIO";
             default -> null;
         };
         if (perm == null) return true;

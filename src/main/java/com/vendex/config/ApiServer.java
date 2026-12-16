@@ -19,6 +19,7 @@ import com.vendex.controller.api.NotaCreditoApiController;
 import com.vendex.controller.api.NotaVentaApiController;
 import com.vendex.controller.api.ProformaApiController;
 import com.vendex.controller.api.RetencionApiController;
+import com.vendex.controller.api.ReporteAnexoContadorApiController;
 import com.vendex.controller.api.ReporteRetencionesApiController;
 import com.vendex.controller.api.SecuenciaDocumentoApiController;
 import com.vendex.controller.api.SucursalApiController;
@@ -76,6 +77,8 @@ public class ApiServer {
                 new com.vendex.controller.api.ReporteIvaApiController(ctx);
         ReporteRetencionesApiController reporteRetencionesCtrl =
                 new ReporteRetencionesApiController(ctx);
+        ReporteAnexoContadorApiController reporteAnexoCtrl =
+                new ReporteAnexoContadorApiController(ctx);
         NotaCreditoApiController notaCreditoCtrl = new NotaCreditoApiController(ctx);
         GuiaRemisionApiController guiaCtrl = new GuiaRemisionApiController(ctx);
         HistorialProductoApiController historialCtrl = new HistorialProductoApiController(ctx);
@@ -290,6 +293,7 @@ public class ApiServer {
         app.get("/api/reportes/comprobantes-estado", reporteComprobantesCtrl::listar);
         app.get("/api/reportes/resumen-iva", reporteIvaCtrl::listar);
         app.get("/api/reportes/retenciones", reporteRetencionesCtrl::listar);
+        app.get("/api/reportes/anexo-contador", reporteAnexoCtrl::listar);
 
         app.get("/api/nota-credito", notaCreditoCtrl::listar);
         app.get("/api/nota-credito/{id}", notaCreditoCtrl::obtenerPorId);

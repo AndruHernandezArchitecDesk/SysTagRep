@@ -78,7 +78,10 @@ public class ReportesHomeController implements Initializable {
                         "fas-percent", () -> abrirVista("/view/ResumenIvaView.fxml")),
                 tarjeta("REPORTE_TRIBUTARIO", "Retenciones emitidas",
                         "Retenciones por proveedor, sustento, porcentaje y valor",
-                        "fas-file-contract", () -> abrirVista("/view/RetencionReporteView.fxml"))
+                        "fas-file-contract", () -> abrirVista("/view/RetencionReporteView.fxml")),
+                tarjeta("REPORTE_TRIBUTARIO", "Exportación para contador (ATS)",
+                        "Excel con hojas Ventas, Compras, Retenciones y Anulados",
+                        "fas-file-excel", () -> abrirVista("/view/AnexoContadorView.fxml"))
         ));
         // Alertas es operativa (también vive en la campana del encabezado):
         // se muestra sin permiso específico de reportes.

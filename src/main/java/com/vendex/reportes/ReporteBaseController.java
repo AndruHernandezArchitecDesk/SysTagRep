@@ -535,7 +535,7 @@ public abstract class ReporteBaseController<T> implements Initializable {
         return todos;
     }
 
-    private Empresa empresa() {
+    protected Empresa empresa() {
         try {
             List<Empresa> empresas = ctx.empresaDAO.listar();
             return empresas != null && !empresas.isEmpty() ? empresas.get(0) : null;
@@ -544,7 +544,7 @@ public abstract class ReporteBaseController<T> implements Initializable {
         }
     }
 
-    private static String usuarioActual() {
+    protected static String usuarioActual() {
         Usuario u = SesionActual.getUsuario();
         if (u == null) return "";
         String nombre = ((u.getNombre() != null ? u.getNombre() : "") + " "
@@ -553,7 +553,7 @@ public abstract class ReporteBaseController<T> implements Initializable {
         return u.getUsername() != null ? u.getUsername() : "";
     }
 
-    private File elegirDestino(boolean pdf) {
+    protected File elegirDestino(boolean pdf) {
         FileChooser fc = new FileChooser();
         fc.setTitle(pdf ? "Exportar reporte a PDF" : "Exportar reporte a Excel");
         fc.setInitialFileName(nombreArchivo(pdf));
@@ -635,7 +635,7 @@ public abstract class ReporteBaseController<T> implements Initializable {
         return sucursal;
     }
 
-    private Integer sucursalId() {
+    protected Integer sucursalId() {
         Sucursal seleccionada = cmbSucursal != null ? cmbSucursal.getValue() : null;
         return seleccionada != null ? seleccionada.getId() : SesionActual.getSucursalId();
     }
@@ -655,7 +655,7 @@ public abstract class ReporteBaseController<T> implements Initializable {
         lblTotales.setManaged(visible);
     }
 
-    private void mostrarCargando(boolean cargando) {
+    protected void mostrarCargando(boolean cargando) {
         progreso.setVisible(cargando);
         progreso.setManaged(cargando);
         if (cargando) mostrarMensaje("Cargando…");

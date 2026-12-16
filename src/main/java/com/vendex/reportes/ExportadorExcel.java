@@ -38,70 +38,44 @@ public final class ExportadorExcel {
     private ExportadorExcel() {
     }
 
+    /** Una hoja del libro Excel: nombre de pestaña, título visible y contenido. */
+    public record HojaExportacion<T>(String nombre, String titulo,
+                                     List<ColumnaReporte<T>> columnas, List<T> datos,
+                                     String resumen) {
+    }
+
     public static <T> void exportar(File destino, ContextoExportacion ctx,
                                     List<ColumnaReporte<T>> columnas, List<T> datos,
                                     String resumen) throws IOException {
+        HojaExportacion<T> hoja = new HojaExportacion<>(
+                nombreHoja(ctx.titulo()), ctx.titulo(), columnas, datos, resumen);
+        exportarLibro(destino, ctx, List.of(hoja));
+    }
+
+    /**
+     * Genera un libro con varias hojas. Cada hoja conserva el encabezado de
+     * empresa, período, sucursal, filtros, estilos y totales del reporte.
+     */
+    public static void exportarLibro(File destino, ContextoExportacion ctx,
+                                     List<HojaExportacion<?>> hojas) throws IOException {
         if (destino == null) throw new IllegalArgumentException("Destino de exportación requerido");
-        if (columnas == null || columnas.isEmpty()) {
-            throw new IllegalArgumentException("El reporte no tiene columnas para exportar");
+        if (hojas == null || hojas.isEmpty()) {
+            throw new IllegalArgumentException("El libro no tiene hojas para exportar");
+        }
+        for (HojaExportacion<?> hoja : hojas) {
+            if (hoja == null || hoja.columnas() == null || hoja.columnas().isEmpty()) {
+                throw new IllegalArgumentException("Una hoja del libro no tiene columnas para exportar");
+            }
         }
         File padre = destino.getParentFile();
         if (padre != null) padre.mkdirs();
 
         Path temporal = destino.toPath().resolveSibling(destino.getName() + ".tmp");
         try (Workbook wb = new XSSFWorkbook()) {
-            Sheet hoja = wb.createSheet(nombreHoja(ctx.titulo()));
-            int totalColumnas = columnas.size();
-            int fila = 0;
-
-            CellStyle estiloTitulo = titulo(wb);
-            CellStyle estiloMeta = meta(wb);
-            CellStyle estiloEncabezado = encabezado(wb);
-            CellStyle estiloTotal = total(wb);
-
-            fila = linea(hoja, fila, totalColumnas, ctx.titulo(), estiloTitulo);
-            fila = linea(hoja, fila, totalColumnas, empresa(ctx.empresa()), estiloMeta);
-            fila = linea(hoja, fila, totalColumnas, ctx.filtros(), estiloMeta);
-            fila = linea(hoja, fila, totalColumnas, "Generado por: " + ctx.generado(), estiloMeta);
-            fila++; // fila en blanco
-
-            int filaEncabezado = fila;
-            Row cabecera = hoja.createRow(filaEncabezado);
-            cabecera.setHeightInPoints(26);
-            for (int i = 0; i < totalColumnas; i++) {
-                ColumnaReporte<T> columna = columnas.get(i);
-                Cell celda = cabecera.createCell(i);
-                celda.setCellValue(columna.titulo());
-                celda.setCellStyle(estiloEncabezado);
-                hoja.setColumnWidth(i, ancho(columna.ancho()));
+            for (HojaExportacion<?> hoja : hojas) {
+                escribirHoja(wb, ctx, hoja);
             }
-            fila++;
-
-            CellStyle[] estilosDatos = estilosDatos(wb);
-            for (T item : datos) {
-                Row filaDatos = hoja.createRow(fila++);
-                for (int i = 0; i < totalColumnas; i++) {
-                    ColumnaReporte<T> columna = columnas.get(i);
-                    Cell celda = filaDatos.createCell(i);
-                    escribirValor(celda, columna, item);
-                    celda.setCellStyle(estilosDatos[indiceEstilo(columna.tipo())]);
-                }
-            }
-
-            if (resumen != null && !resumen.isBlank()) {
-                fila++;
-                Row filaResumen = hoja.createRow(fila);
-                Cell celda = filaResumen.createCell(0);
-                celda.setCellValue(resumen);
-                celda.setCellStyle(estiloTotal);
-                hoja.addMergedRegion(new CellRangeAddress(fila, fila, 0, totalColumnas - 1));
-                filaResumen.setHeightInPoints(20);
-            }
-
-            hoja.createFreezePane(0, filaEncabezado + 1);
-            hoja.setAutoFilter(new CellRangeAddress(
-                    filaEncabezado, filaEncabezado, 0, totalColumnas - 1));
-            hoja.getPrintSetup().setLandscape(true);
+            if (wb.getNumberOfSheets() > 0) wb.setActiveSheet(0);
 
             try (OutputStream salida = Files.newOutputStream(temporal)) {
                 wb.write(salida);
@@ -111,6 +85,66 @@ public final class ExportadorExcel {
             Files.deleteIfExists(temporal);
             throw e;
         }
+    }
+
+    private static <T> void escribirHoja(Workbook wb, ContextoExportacion ctx,
+                                         HojaExportacion<T> hoja) {
+        Sheet sheet = wb.createSheet(nombreHoja(hoja.nombre()));
+        List<ColumnaReporte<T>> columnas = hoja.columnas();
+        List<T> datos = hoja.datos() != null ? hoja.datos() : List.of();
+        int totalColumnas = columnas.size();
+        int fila = 0;
+
+        CellStyle estiloTitulo = titulo(wb);
+        CellStyle estiloMeta = meta(wb);
+        CellStyle estiloEncabezado = encabezado(wb);
+        CellStyle estiloTotal = total(wb);
+
+        String tituloHoja = hoja.titulo() != null && !hoja.titulo().isBlank()
+                ? hoja.titulo() : ctx.titulo();
+        fila = linea(sheet, fila, totalColumnas, tituloHoja, estiloTitulo);
+        fila = linea(sheet, fila, totalColumnas, empresa(ctx.empresa()), estiloMeta);
+        fila = linea(sheet, fila, totalColumnas, ctx.filtros(), estiloMeta);
+        fila = linea(sheet, fila, totalColumnas, "Generado por: " + ctx.generado(), estiloMeta);
+        fila++; // fila en blanco
+
+        int filaEncabezado = fila;
+        Row cabecera = sheet.createRow(filaEncabezado);
+        cabecera.setHeightInPoints(26);
+        for (int i = 0; i < totalColumnas; i++) {
+            ColumnaReporte<T> columna = columnas.get(i);
+            Cell celda = cabecera.createCell(i);
+            celda.setCellValue(columna.titulo());
+            celda.setCellStyle(estiloEncabezado);
+            sheet.setColumnWidth(i, ancho(columna.ancho()));
+        }
+        fila++;
+
+        CellStyle[] estilosDatos = estilosDatos(wb);
+        for (T item : datos) {
+            Row filaDatos = sheet.createRow(fila++);
+            for (int i = 0; i < totalColumnas; i++) {
+                ColumnaReporte<T> columna = columnas.get(i);
+                Cell celda = filaDatos.createCell(i);
+                escribirValor(celda, columna, item);
+                celda.setCellStyle(estilosDatos[indiceEstilo(columna.tipo())]);
+            }
+        }
+
+        if (hoja.resumen() != null && !hoja.resumen().isBlank()) {
+            fila++;
+            Row filaResumen = sheet.createRow(fila);
+            Cell celda = filaResumen.createCell(0);
+            celda.setCellValue(hoja.resumen());
+            celda.setCellStyle(estiloTotal);
+            sheet.addMergedRegion(new CellRangeAddress(fila, fila, 0, totalColumnas - 1));
+            filaResumen.setHeightInPoints(20);
+        }
+
+        sheet.createFreezePane(0, filaEncabezado + 1);
+        sheet.setAutoFilter(new CellRangeAddress(
+                filaEncabezado, filaEncabezado, 0, totalColumnas - 1));
+        sheet.getPrintSetup().setLandscape(true);
     }
 
     private static <T> void escribirValor(Cell celda, ColumnaReporte<T> columna, T item) {

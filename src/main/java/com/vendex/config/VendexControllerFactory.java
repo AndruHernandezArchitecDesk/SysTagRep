@@ -34,6 +34,7 @@ public class VendexControllerFactory implements Callback<Class<?>, Object> {
             if (type == ComprobanteEstadoController.class) return new ComprobanteEstadoController(ctx);
             if (type == ResumenIvaController.class) return new ResumenIvaController(ctx);
             if (type == RetencionReporteController.class) return new RetencionReporteController(ctx);
+            if (type == AnexoContadorController.class) return new AnexoContadorController(ctx);
             if (type == ClienteController.class) return new ClienteController(ctx);
             if (type == CodigoController.class) return new CodigoController(ctx);
             if (type == ComprobanteVentaReporteController.class) return new ComprobanteVentaReporteController(ctx);
