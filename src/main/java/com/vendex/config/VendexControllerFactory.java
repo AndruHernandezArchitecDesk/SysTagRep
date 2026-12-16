@@ -32,6 +32,7 @@ public class VendexControllerFactory implements Callback<Class<?>, Object> {
             if (type == ChatWidgetController.class) return new ChatWidgetController(ctx);
             if (type == CierreCajaController.class) return new CierreCajaController(ctx);
             if (type == ComprobanteEstadoController.class) return new ComprobanteEstadoController(ctx);
+            if (type == ResumenIvaController.class) return new ResumenIvaController(ctx);
             if (type == ClienteController.class) return new ClienteController(ctx);
             if (type == CodigoController.class) return new CodigoController(ctx);
             if (type == ComprobanteVentaReporteController.class) return new ComprobanteVentaReporteController(ctx);

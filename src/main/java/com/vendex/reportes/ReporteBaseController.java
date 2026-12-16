@@ -139,6 +139,11 @@ public abstract class ReporteBaseController<T> implements Initializable {
         return false;
     }
 
+    /** Preset de fecha con el que abre el reporte. */
+    protected PresetFecha presetPorDefecto() {
+        return PresetFecha.ESTE_MES;
+    }
+
     protected void alSeleccionar(T item) {
     }
 
@@ -223,15 +228,16 @@ public abstract class ReporteBaseController<T> implements Initializable {
     }
 
     private FlowPane construirFiltros() {
+        PresetFecha presetInicial = presetPorDefecto();
         cmbPreset = new ComboBox<>(FXCollections.observableArrayList(PresetFecha.values()));
-        cmbPreset.setValue(PresetFecha.ESTE_MES);
+        cmbPreset.setValue(presetInicial);
         cmbPreset.setPrefWidth(150);
 
         dpDesde = new DatePicker();
         dpHasta = new DatePicker();
         dpDesde.setPrefWidth(140);
         dpHasta.setPrefWidth(140);
-        aplicarPreset(PresetFecha.ESTE_MES);
+        aplicarPreset(presetInicial);
 
         cmbSucursal = new ComboBox<>();
         cmbSucursal.setPrefWidth(180);

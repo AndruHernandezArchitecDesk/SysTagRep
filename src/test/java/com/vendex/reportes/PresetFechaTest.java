@@ -38,4 +38,11 @@ class PresetFechaTest {
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)},
                 PresetFecha.MES_ANTERIOR.rango(LocalDate.of(2027, 1, 15)));
     }
+
+    @Test
+    void esteAnoEmpiezaEnEnero() {
+        assertArrayEquals(new LocalDate[]{
+                LocalDate.of(2026, 1, 1), MIERCOLES},
+                PresetFecha.ESTE_ANO.rango(MIERCOLES));
+    }
 }

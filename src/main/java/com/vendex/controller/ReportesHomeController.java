@@ -72,7 +72,10 @@ public class ReportesHomeController implements Initializable {
         agregar(secciones, seccion("Tributario (SRI)", "fas-stamp",
                 tarjeta("REPORTE_TRIBUTARIO", "Comprobantes por estado",
                         "Facturas, notas, guías y retenciones autorizadas o pendientes",
-                        "fas-clipboard-check", () -> abrirVista("/view/ComprobanteEstadoView.fxml"))
+                        "fas-clipboard-check", () -> abrirVista("/view/ComprobanteEstadoView.fxml")),
+                tarjeta("REPORTE_TRIBUTARIO", "Resumen de IVA",
+                        "IVA de ventas, notas de crédito y compras por mes",
+                        "fas-percent", () -> abrirVista("/view/ResumenIvaView.fxml"))
         ));
         // Alertas es operativa (también vive en la campana del encabezado):
         // se muestra sin permiso específico de reportes.

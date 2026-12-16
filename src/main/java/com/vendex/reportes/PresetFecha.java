@@ -12,6 +12,7 @@ public enum PresetFecha {
     ESTA_SEMANA("Esta semana"),
     ESTE_MES("Este mes"),
     MES_ANTERIOR("Mes anterior"),
+    ESTE_ANO("Este año"),
     PERSONALIZADO("Personalizado");
 
     private final String etiqueta;
@@ -44,6 +45,7 @@ public enum PresetFecha {
                 LocalDate primero = hoy.minusMonths(1).withDayOfMonth(1);
                 yield new LocalDate[]{primero, primero.with(TemporalAdjusters.lastDayOfMonth())};
             }
+            case ESTE_ANO -> new LocalDate[]{hoy.withDayOfYear(1), hoy};
             case PERSONALIZADO -> new LocalDate[]{hoy, hoy};
         };
     }
