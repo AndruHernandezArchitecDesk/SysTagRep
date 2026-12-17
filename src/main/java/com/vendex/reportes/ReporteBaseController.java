@@ -150,6 +150,15 @@ public abstract class ReporteBaseController<T> implements Initializable {
         return true;
     }
 
+    /**
+     * Texto propio del reporte (por ejemplo el tipo y el tercero elegidos) que
+     * se añade a la línea de filtros de la exportación. Debe devolver una
+     * descripción corta y se invoca en el hilo de interfaz antes de exportar.
+     */
+    protected String descripcionFiltroExportacion() {
+        return "";
+    }
+
     /** Preset de fecha con el que abre el reporte. */
     protected PresetFecha presetPorDefecto() {
         return PresetFecha.ESTE_MES;
@@ -472,6 +481,7 @@ public abstract class ReporteBaseController<T> implements Initializable {
         final LocalDate desde = dpDesde.getValue();
         final LocalDate hasta = dpHasta.getValue();
         final String texto = txtBuscar.getText();
+        final String descripcionFiltro = descripcionFiltroExportacion();
         final Integer sucursal = sucursalId();
         final String sucursalNombre = cmbSucursal.getValue() != null
                 ? cmbSucursal.getValue().toString() : "";
@@ -490,8 +500,9 @@ public abstract class ReporteBaseController<T> implements Initializable {
             @Override
             protected Void call() throws Exception {
                 List<T> todos = cargarTodos(desde, hasta, texto, sucursal);
+                String filtroImpreso = unirFiltros(descripcionFiltro, texto);
                 ContextoExportacion contexto = new ContextoExportacion(
-                        titulo, desde, hasta, sucursalNombre, texto, usuario,
+                        titulo, desde, hasta, sucursalNombre, filtroImpreso, usuario,
                         LocalDateTime.now(), empresa());
                 String resumen = resumenTotalesExportacion(todos);
                 if (esPdf) {
@@ -526,6 +537,14 @@ public abstract class ReporteBaseController<T> implements Initializable {
         Thread hilo = new Thread(tarea, "reporte-exportacion");
         hilo.setDaemon(true);
         hilo.start();
+    }
+
+    private static String unirFiltros(String descripcion, String texto) {
+        String a = descripcion != null ? descripcion.trim() : "";
+        String b = texto != null ? texto.trim() : "";
+        if (a.isEmpty()) return b;
+        if (b.isEmpty()) return a;
+        return a + " · " + b;
     }
 
     private void terminarExportacion() {
