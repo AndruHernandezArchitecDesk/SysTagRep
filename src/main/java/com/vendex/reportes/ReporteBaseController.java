@@ -139,6 +139,17 @@ public abstract class ReporteBaseController<T> implements Initializable {
         return false;
     }
 
+    /**
+     * Indica si el reporte usa el rango de fechas común (desde/hasta). Los
+     * reportes de corte, como la antigüedad de saldos, devuelven false y
+     * agregan su propio selector de fecha de corte en {@link #configurarFiltros}.
+     * En ese caso las fechas internas siguen sincronizadas con el corte para
+     * que la exportación conserve el contexto.
+     */
+    protected boolean usaRangoFechas() {
+        return true;
+    }
+
     /** Preset de fecha con el que abre el reporte. */
     protected PresetFecha presetPorDefecto() {
         return PresetFecha.ESTE_MES;
@@ -250,10 +261,14 @@ public abstract class ReporteBaseController<T> implements Initializable {
 
         btnActualizar = new Button("Actualizar", new FontIcon("fas-sync-alt"));
 
-        FlowPane barra = new FlowPane(10, 8,
-                new Label("Período:"), cmbPreset,
-                new Label("Desde:"), dpDesde,
-                new Label("Hasta:"), dpHasta,
+        FlowPane barra = new FlowPane(10, 8);
+        if (usaRangoFechas()) {
+            barra.getChildren().addAll(
+                    new Label("Período:"), cmbPreset,
+                    new Label("Desde:"), dpDesde,
+                    new Label("Hasta:"), dpHasta);
+        }
+        barra.getChildren().addAll(
                 new Label("Sucursal:"), cmbSucursal,
                 new FontIcon("fas-search"), txtBuscar,
                 btnActualizar);

@@ -67,7 +67,10 @@ public class ReportesHomeController implements Initializable {
         ));
         agregar(secciones, seccion("Financiero", "fas-coins",
                 tarjeta("REPORTE_FINANCIERO", "Cierres de caja", "Apertura, ingresos, egresos, arqueo y diferencia",
-                        "fas-cash-register", () -> abrirVista("/view/CierreCajaView.fxml"))
+                        "fas-cash-register", () -> abrirVista("/view/CierreCajaView.fxml")),
+                tarjeta("REPORTE_FINANCIERO", "Antigüedad de saldos",
+                        "Por cobrar y por pagar agrupado por días vencidos",
+                        "fas-clock", () -> abrirVista("/view/AntiguedadSaldoView.fxml"))
         ));
         agregar(secciones, seccion("Tributario (SRI)", "fas-stamp",
                 tarjeta("REPORTE_TRIBUTARIO", "Comprobantes por estado",
