@@ -65,6 +65,7 @@ public class AppContext {
     public final AntiguedadSaldoReporteDAO antiguedadSaldoReporteDAO;
     public final EstadoCuentaReporteDAO estadoCuentaReporteDAO;
     public final StockValorizadoReporteDAO stockValorizadoReporteDAO;
+    public final KardexReporteDAO kardexReporteDAO;
     public final ProveedorDAO proveedorDAO;
     public final CuentaPorPagarDAO cuentaPorPagarDAO;
     public final EntidadFinancieraDAO entidadFinancieraDAO;
@@ -165,6 +166,8 @@ public class AppContext {
                 () -> new EstadoCuentaReporteDAORest(restClient));
         this.stockValorizadoReporteDAO = dao(() -> new StockValorizadoReporteDAOPostgres(),
                 () -> new StockValorizadoReporteDAORest(restClient));
+        this.kardexReporteDAO = dao(() -> new KardexReporteDAOPostgres(),
+                () -> new KardexReporteDAORest(restClient));
         this.proveedorDAO = dao(() -> new ProveedorDAOPostgres(), () -> new ProveedorDAORest(restClient));
         this.cuentaPorPagarDAO = dao(() -> new CuentaPorPagarDAOPostgres(), () -> new CuentaPorPagarDAORest(restClient));
         // Préstamos: entidad siempre local (gestión central); préstamos con Rest en modo remoto
