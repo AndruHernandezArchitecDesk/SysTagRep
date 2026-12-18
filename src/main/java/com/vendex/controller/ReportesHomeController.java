@@ -69,7 +69,10 @@ public class ReportesHomeController implements Initializable {
                         "fas-warehouse", () -> abrirVista("/view/StockValorizadoView.fxml")),
                 tarjeta("REPORTE_INVENTARIO", "Kardex",
                         "Entradas, salidas y saldo por producto en una sucursal",
-                        "fas-boxes", () -> abrirVista("/view/KardexView.fxml"))
+                        "fas-boxes", () -> abrirVista("/view/KardexView.fxml")),
+                tarjeta("REPORTE_INVENTARIO", "Reposición sugerida",
+                        "Lista de compras por proveedor según stock mínimo y ventas",
+                        "fas-clipboard-list", () -> abrirVista("/view/ReposicionSugeridaView.fxml"))
         ));
         agregar(secciones, seccion("Financiero", "fas-coins",
                 tarjeta("REPORTE_FINANCIERO", "Cierres de caja", "Apertura, ingresos, egresos, arqueo y diferencia",

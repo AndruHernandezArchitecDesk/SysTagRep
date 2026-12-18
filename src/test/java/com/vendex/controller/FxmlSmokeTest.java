@@ -1159,6 +1159,58 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(36)
+    void cargaReposicionSugeridaViewConFiltrosYColumnas() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_INVENTARIO"));
+        try {
+            Object controller = cargar("/view/ReposicionSugeridaView.fxml");
+            assertNotNull(controller, "controller ReposicionSugeridaController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "spnMinimo", "cmbDias", "cmbAgrupacion"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(11, tabla.getColumns().size(),
+                    "columnas de reposición sugerida");
+
+            java.lang.reflect.Field fs = campo(controller, "spnMinimo");
+            fs.setAccessible(true);
+            javafx.scene.control.Spinner<?> minimo =
+                    (javafx.scene.control.Spinner<?>) fs.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(5, minimo.getValue(),
+                    "mínimo por defecto: 5 unidades");
+
+            java.lang.reflect.Field fd = campo(controller, "cmbDias");
+            fd.setAccessible(true);
+            javafx.scene.control.ComboBox<?> dias =
+                    (javafx.scene.control.ComboBox<?>) fd.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(30, dias.getValue(),
+                    "ventana de ventas por defecto: 30 días");
+
+            java.lang.reflect.Field fa = campo(controller, "cmbAgrupacion");
+            fa.setAccessible(true);
+            javafx.scene.control.ComboBox<?> agrupacion =
+                    (javafx.scene.control.ComboBox<?>) fa.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals("Proveedor",
+                    String.valueOf(agrupacion.getValue()),
+                    "abre agrupado por proveedor habitual");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null

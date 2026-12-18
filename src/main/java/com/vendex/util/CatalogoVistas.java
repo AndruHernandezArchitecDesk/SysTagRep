@@ -31,6 +31,7 @@ public final class CatalogoVistas {
         m.put("Estado de cuenta", "/view/EstadoCuentaView.fxml");
         m.put("Stock valorizado", "/view/StockValorizadoView.fxml");
         m.put("Kardex", "/view/KardexView.fxml");
+        m.put("Reposición sugerida", "/view/ReposicionSugeridaView.fxml");
         m.put("Comprobantes por estado", "/view/ComprobanteEstadoView.fxml");
         m.put("Resumen de IVA", "/view/ResumenIvaView.fxml");
         m.put("Retenciones emitidas", "/view/RetencionReporteView.fxml");

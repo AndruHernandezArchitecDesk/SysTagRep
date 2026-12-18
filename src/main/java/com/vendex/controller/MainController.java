@@ -1127,7 +1127,8 @@ public class MainController implements Initializable {
             case "/view/HistorialCompraView.fxml" -> "REPORTE_COMPRAS";
             case "/view/HistorialProductoView.fxml",
                  "/view/StockValorizadoView.fxml",
-                 "/view/KardexView.fxml" -> "REPORTE_INVENTARIO";
+                 "/view/KardexView.fxml",
+                 "/view/ReposicionSugeridaView.fxml" -> "REPORTE_INVENTARIO";
             case "/view/CierreCajaView.fxml" -> "REPORTE_FINANCIERO";
             case "/view/AntiguedadSaldoView.fxml" -> "REPORTE_FINANCIERO";
             case "/view/EstadoCuentaView.fxml" -> "REPORTE_FINANCIERO";
