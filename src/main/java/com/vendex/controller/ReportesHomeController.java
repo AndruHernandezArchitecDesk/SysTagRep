@@ -63,7 +63,10 @@ public class ReportesHomeController implements Initializable {
         ));
         agregar(secciones, seccion("Inventario", "fas-boxes",
                 tarjeta("REPORTE_INVENTARIO", "Historial de productos", "Movimientos, precios y modificaciones",
-                        "fas-box-open", () -> abrirVista("/view/HistorialProductoView.fxml"))
+                        "fas-box-open", () -> abrirVista("/view/HistorialProductoView.fxml")),
+                tarjeta("REPORTE_INVENTARIO", "Stock valorizado",
+                        "Dinero en inventario por producto, marca, grupo o sucursal",
+                        "fas-warehouse", () -> abrirVista("/view/StockValorizadoView.fxml"))
         ));
         agregar(secciones, seccion("Financiero", "fas-coins",
                 tarjeta("REPORTE_FINANCIERO", "Cierres de caja", "Apertura, ingresos, egresos, arqueo y diferencia",

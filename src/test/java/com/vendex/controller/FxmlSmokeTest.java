@@ -1078,6 +1078,51 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(34)
+    void cargaStockValorizadoViewConAgrupacionYColumnas() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_INVENTARIO"));
+        try {
+            Object controller = cargar("/view/StockValorizadoView.fxml");
+            assertNotNull(controller, "controller StockValorizadoController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "cmbAgrupacion"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field fc = campo(controller, "cmbAgrupacion");
+            fc.setAccessible(true);
+            javafx.scene.control.ComboBox<?> agrupacion =
+                    (javafx.scene.control.ComboBox<?>) fc.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(4, agrupacion.getItems().size(),
+                    "agrupaciones: producto, marca, grupo y sucursal");
+            org.junit.jupiter.api.Assertions.assertEquals("Producto",
+                    String.valueOf(agrupacion.getValue()), "abre agrupado por producto");
+
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(9, tabla.getColumns().size(),
+                    "columnas: código, descripción, marca, grupo, sucursal, lotes, stock, costo y valor");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.HOY, preset,
+                    "el stock valorizado es una foto de hoy");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null
