@@ -40,8 +40,10 @@ public class EmpresaController implements Initializable {
     @FXML private TextField txtRazonSocial;
     @FXML private TextField txtTitulo;
     @FXML private TextField txtTelefono;
+    @FXML private TextField txtCelular;
     @FXML private TextField txtCorreo;
     @FXML private TextField txtDireccion;
+    @FXML private TextField txtDireccionSecundaria;
     @FXML private TextField txtSucursal;
     @FXML private ComboBox<String> cmbObligado;
     @FXML private TextField txtAgenteRetencion;
@@ -61,9 +63,11 @@ public class EmpresaController implements Initializable {
         DatabaseInputLimits.limit(txtTelefono, 20);
         DatabaseInputLimits.limit(txtCorreo, 100);
         DatabaseInputLimits.limit(txtDireccion, 200);
+        DatabaseInputLimits.limit(txtDireccionSecundaria, 200);
         DatabaseInputLimits.limit(txtSucursal, 10);
         DatabaseInputLimits.limit(txtAgenteRetencion, 10);
         DatabaseInputLimits.limit(txtResolucion, 20);
+        DatabaseInputLimits.limit(txtCelular, 20);
         cmbObligado.setItems(FXCollections.observableArrayList("SI", "NO"));
         cargarDatosEmpresa();
         btnGuardar.setOnAction(event -> guardar());
@@ -85,8 +89,10 @@ public class EmpresaController implements Initializable {
         txtRazonSocial.setText(nulo(empresaActual.getRazonSocial()));
         txtTitulo.setText(nulo(empresaActual.getTitulo()));
         txtTelefono.setText(nulo(empresaActual.getTelefono()));
+        txtCelular.setText(nulo(empresaActual.getCelular()));
         txtCorreo.setText(nulo(empresaActual.getCorreo()));
-        txtDireccion.setText(juntarDireccion(empresaActual));
+        txtDireccion.setText(nulo(empresaActual.getDireccionCallePrincipal()));
+        txtDireccionSecundaria.setText(nulo(empresaActual.getDireccionCalleSecundaria()));
         txtSucursal.setText(nulo(empresaActual.getSucursal()));
         cmbObligado.setValue(normalizarObligado(empresaActual.getObligadoContabilidad()));
         txtAgenteRetencion.setText(nulo(empresaActual.getAgenteRetencion()));
@@ -169,8 +175,10 @@ public class EmpresaController implements Initializable {
             empresaActual.setRazonSocial(nombre);
             empresaActual.setTitulo(valor(txtTitulo));
             empresaActual.setTelefono(valor(txtTelefono));
+            empresaActual.setCelular(valor(txtCelular));
             empresaActual.setCorreo(valor(txtCorreo));
             empresaActual.setDireccionCallePrincipal(valor(txtDireccion));
+            empresaActual.setDireccionCalleSecundaria(valorONulo(txtDireccionSecundaria));
             empresaActual.setSucursal(valor(txtSucursal));
             empresaActual.setObligadoContabilidad(cmbObligado.getValue() != null ? cmbObligado.getValue() : "NO");
             empresaActual.setAgenteRetencion(valorONulo(txtAgenteRetencion));
@@ -220,13 +228,6 @@ public class EmpresaController implements Initializable {
     private static String valorONulo(TextField t) {
         String v = valor(t);
         return v.isEmpty() ? null : v;
-    }
-
-    private static String juntarDireccion(Empresa e) {
-        String p = nulo(e.getDireccionCallePrincipal());
-        String s = nulo(e.getDireccionCalleSecundaria());
-        if (!p.isEmpty() && !s.isEmpty() && !s.equals(p)) return p + " y " + s;
-        return p.isEmpty() ? s : p;
     }
 
     private static String normalizarObligado(String v) {

@@ -38,6 +38,11 @@
                 <TextField fx:id="txtTelefono" HBox.hgrow="ALWAYS" prefHeight="36"/>
               </HBox>
               <HBox spacing="6" alignment="CENTER_LEFT">
+                <StackPane prefWidth="20"><FontIcon iconLiteral="fas-phone" iconSize="14"/></StackPane>
+                <Label text="Celular" prefWidth="140"/>
+                <TextField fx:id="txtCelular" HBox.hgrow="ALWAYS" prefHeight="36"/>
+              </HBox>
+              <HBox spacing="6" alignment="CENTER_LEFT">
                 <StackPane prefWidth="20"><FontIcon iconLiteral="fas-envelope" iconSize="14"/></StackPane>
                 <Label text="Correo" prefWidth="140"/>
                 <TextField fx:id="txtCorreo" styleClass="no-uppercase" HBox.hgrow="ALWAYS" prefHeight="36"/>
@@ -46,6 +51,11 @@
                 <StackPane prefWidth="20"><FontIcon iconLiteral="fas-map-marker-alt" iconSize="14"/></StackPane>
                 <Label text="Dirección" prefWidth="140"/>
                 <TextField fx:id="txtDireccion" HBox.hgrow="ALWAYS" prefHeight="36"/>
+              </HBox>
+              <HBox spacing="6" alignment="CENTER_LEFT">
+                <StackPane prefWidth="20"><FontIcon iconLiteral="fas-map-marker" iconSize="14"/></StackPane>
+                <Label text="Calle secundaria" prefWidth="140"/>
+                <TextField fx:id="txtDireccionSecundaria" HBox.hgrow="ALWAYS" prefHeight="36"/>
               </HBox>
               <HBox spacing="6" alignment="CENTER_LEFT">
                 <StackPane prefWidth="20"><FontIcon iconLiteral="fas-store" iconSize="14"/></StackPane>
