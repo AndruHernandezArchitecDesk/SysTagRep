@@ -1211,6 +1211,52 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(37)
+    void cargaProductosSinRotacionViewConSelectorYColumnas() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_INVENTARIO"));
+        try {
+            Object controller = cargar("/view/ProductosSinRotacionView.fxml");
+            assertNotNull(controller, "controller ProductosSinRotacionController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "cmbDias"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(8, tabla.getColumns().size(),
+                    "columnas: código, descripción, proveedor, sucursal, lotes, stock, costo unit. y costo inmovilizado");
+
+            java.lang.reflect.Field fd = campo(controller, "cmbDias");
+            fd.setAccessible(true);
+            javafx.scene.control.ComboBox<?> dias =
+                    (javafx.scene.control.ComboBox<?>) fd.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(
+                    java.util.List.of(60, 90, 180), dias.getItems(),
+                    "selector de días sin ventas: 60, 90 y 180");
+            org.junit.jupiter.api.Assertions.assertEquals(90, dias.getValue(),
+                    "ventana por defecto: 90 días");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.HOY, preset,
+                    "productos sin rotación es una foto de hoy");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null
