@@ -1129,7 +1129,8 @@ public class MainController implements Initializable {
                  "/view/StockValorizadoView.fxml",
                  "/view/KardexView.fxml",
                  "/view/ReposicionSugeridaView.fxml",
-                 "/view/ProductosSinRotacionView.fxml" -> "REPORTE_INVENTARIO";
+                 "/view/ProductosSinRotacionView.fxml",
+                 "/view/ClasificacionAbcView.fxml" -> "REPORTE_INVENTARIO";
             case "/view/CierreCajaView.fxml" -> "REPORTE_FINANCIERO";
             case "/view/AntiguedadSaldoView.fxml" -> "REPORTE_FINANCIERO";
             case "/view/EstadoCuentaView.fxml" -> "REPORTE_FINANCIERO";

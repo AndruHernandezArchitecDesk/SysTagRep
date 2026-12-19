@@ -1257,6 +1257,97 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(38)
+    void cargaClasificacionAbcViewConMetricasYUmbrales() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_INVENTARIO"));
+        try {
+            Object controller = cargar("/view/ClasificacionAbcView.fxml");
+            assertNotNull(controller, "controller ClasificacionAbcController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "cmbMetrica", "spnUmbralA", "spnUmbralB"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(8, tabla.getColumns().size(),
+                    "columnas: clase, código, descripción, unidades, venta, participación, acumulado y utilidad");
+
+            java.lang.reflect.Field fm = campo(controller, "cmbMetrica");
+            fm.setAccessible(true);
+            javafx.scene.control.ComboBox<?> metrica =
+                    (javafx.scene.control.ComboBox<?>) fm.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(2, metrica.getItems().size(),
+                    "dueño puede ordenar por venta o utilidad");
+            org.junit.jupiter.api.Assertions.assertEquals("Venta",
+                    String.valueOf(metrica.getValue()), "abre ordenado por venta");
+
+            java.lang.reflect.Field fa = campo(controller, "spnUmbralA");
+            fa.setAccessible(true);
+            javafx.scene.control.Spinner<?> umbralA =
+                    (javafx.scene.control.Spinner<?>) fa.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(80, umbralA.getValue(),
+                    "umbral A por defecto: 80 %");
+
+            java.lang.reflect.Field fb = campo(controller, "spnUmbralB");
+            fb.setAccessible(true);
+            javafx.scene.control.Spinner<?> umbralB =
+                    (javafx.scene.control.Spinner<?>) fb.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(15, umbralB.getValue(),
+                    "umbral B por defecto: siguiente 15 %");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.ESTE_ANO,
+                    preset, "la clasificación ABC abre con el año en curso");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
+    @Test
+    @Order(39)
+    void clasificacionAbcOcultaUtilidadSinRolDueno() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(2);
+        u.setRol("VENDEDOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_INVENTARIO"));
+        try {
+            Object controller = cargar("/view/ClasificacionAbcView.fxml");
+            assertNotNull(controller, "controller ClasificacionAbcController");
+
+            java.lang.reflect.Field fm = campo(controller, "cmbMetrica");
+            fm.setAccessible(true);
+            javafx.scene.control.ComboBox<?> metrica =
+                    (javafx.scene.control.ComboBox<?>) fm.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(1, metrica.getItems().size(),
+                    "sin rol dueño solo se ordena por venta");
+            org.junit.jupiter.api.Assertions.assertEquals("Venta",
+                    String.valueOf(metrica.getValue()), "métrica forzada a venta");
+
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(7, tabla.getColumns().size(),
+                    "sin rol dueño no se muestra la columna de utilidad");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null

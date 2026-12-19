@@ -91,6 +91,8 @@ public class ApiServer {
                 new com.vendex.controller.api.ReporteReposicionSugeridaApiController(ctx);
         com.vendex.controller.api.ReporteProductosSinRotacionApiController reporteSinRotacionCtrl =
                 new com.vendex.controller.api.ReporteProductosSinRotacionApiController(ctx);
+        com.vendex.controller.api.ReporteClasificacionAbcApiController reporteAbcCtrl =
+                new com.vendex.controller.api.ReporteClasificacionAbcApiController(ctx);
         NotaCreditoApiController notaCreditoCtrl = new NotaCreditoApiController(ctx);
         GuiaRemisionApiController guiaCtrl = new GuiaRemisionApiController(ctx);
         HistorialProductoApiController historialCtrl = new HistorialProductoApiController(ctx);
@@ -315,6 +317,7 @@ public class ApiServer {
         app.get("/api/reportes/kardex", reporteKardexCtrl::cargar);
         app.get("/api/reportes/reposicion-sugerida", reporteReposicionCtrl::listar);
         app.get("/api/reportes/productos-sin-rotacion", reporteSinRotacionCtrl::listar);
+        app.get("/api/reportes/clasificacion-abc", reporteAbcCtrl::listar);
 
         app.get("/api/nota-credito", notaCreditoCtrl::listar);
         app.get("/api/nota-credito/{id}", notaCreditoCtrl::obtenerPorId);

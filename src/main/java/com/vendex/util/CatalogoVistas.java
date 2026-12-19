@@ -33,6 +33,7 @@ public final class CatalogoVistas {
         m.put("Kardex", "/view/KardexView.fxml");
         m.put("Reposición sugerida", "/view/ReposicionSugeridaView.fxml");
         m.put("Productos sin rotación", "/view/ProductosSinRotacionView.fxml");
+        m.put("Clasificación ABC", "/view/ClasificacionAbcView.fxml");
         m.put("Comprobantes por estado", "/view/ComprobanteEstadoView.fxml");
         m.put("Resumen de IVA", "/view/ResumenIvaView.fxml");
         m.put("Retenciones emitidas", "/view/RetencionReporteView.fxml");

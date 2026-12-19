@@ -75,7 +75,10 @@ public class ReportesHomeController implements Initializable {
                         "fas-clipboard-list", () -> abrirVista("/view/ReposicionSugeridaView.fxml")),
                 tarjeta("REPORTE_INVENTARIO", "Productos sin rotación",
                         "Existencias sin ventas recientes y su costo inmovilizado",
-                        "fas-history", () -> abrirVista("/view/ProductosSinRotacionView.fxml"))
+                        "fas-history", () -> abrirVista("/view/ProductosSinRotacionView.fxml")),
+                tarjeta("REPORTE_INVENTARIO", "Clasificación ABC",
+                        "Productos que generan la mayor parte de la venta del período",
+                        "fas-chart-pie", () -> abrirVista("/view/ClasificacionAbcView.fxml"))
         ));
         agregar(secciones, seccion("Financiero", "fas-coins",
                 tarjeta("REPORTE_FINANCIERO", "Cierres de caja", "Apertura, ingresos, egresos, arqueo y diferencia",
