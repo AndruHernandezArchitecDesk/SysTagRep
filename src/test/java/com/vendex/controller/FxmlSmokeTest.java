@@ -1348,6 +1348,60 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(40)
+    void cargaVentasProductoViewConAgrupacionYRanking() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS"));
+        try {
+            Object controller = cargar("/view/VentasProductoView.fxml");
+            assertNotNull(controller, "controller VentasProductoController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "cmbAgrupacion", "cmbOrden"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(5, tabla.getColumns().size(),
+                    "columnas: #, código, descripción, unidades y venta");
+
+            java.lang.reflect.Field fa = campo(controller, "cmbAgrupacion");
+            fa.setAccessible(true);
+            javafx.scene.control.ComboBox<?> agrupacion =
+                    (javafx.scene.control.ComboBox<?>) fa.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(3, agrupacion.getItems().size(),
+                    "agrupaciones: producto, marca y grupo");
+            org.junit.jupiter.api.Assertions.assertEquals("Producto",
+                    String.valueOf(agrupacion.getValue()), "abre agrupado por producto");
+
+            java.lang.reflect.Field fo = campo(controller, "cmbOrden");
+            fo.setAccessible(true);
+            javafx.scene.control.ComboBox<?> orden =
+                    (javafx.scene.control.ComboBox<?>) fo.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(2, orden.getItems().size(),
+                    "ranking: más vendidos y menos vendidos");
+            org.junit.jupiter.api.Assertions.assertEquals("Más vendidos",
+                    String.valueOf(orden.getValue()), "abre con los más vendidos");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.ESTE_MES,
+                    preset, "ventas por producto abre con el mes en curso");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null

@@ -34,6 +34,8 @@ public final class CatalogoVistas {
         m.put("Reposición sugerida", "/view/ReposicionSugeridaView.fxml");
         m.put("Productos sin rotación", "/view/ProductosSinRotacionView.fxml");
         m.put("Clasificación ABC", "/view/ClasificacionAbcView.fxml");
+        m.put("Ventas por producto", "/view/VentasProductoView.fxml");
+        m.put("Ventas por producto, marca y grupo", "/view/VentasProductoView.fxml");
         m.put("Comprobantes por estado", "/view/ComprobanteEstadoView.fxml");
         m.put("Resumen de IVA", "/view/ResumenIvaView.fxml");
         m.put("Retenciones emitidas", "/view/RetencionReporteView.fxml");

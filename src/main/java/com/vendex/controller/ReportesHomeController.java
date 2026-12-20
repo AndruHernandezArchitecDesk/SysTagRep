@@ -55,7 +55,10 @@ public class ReportesHomeController implements Initializable {
                 tarjeta("REPORTE_VENTAS", "Historial de ventas", "Facturas y comprobantes históricos",
                         "fas-shopping-cart", () -> abrirVista("/view/HistorialVentaView.fxml")),
                 tarjeta("REPORTE_VENTAS", "Historial de proformas", "Proformas emitidas con reimpresión de PDF",
-                        "fas-file-alt", () -> abrirVista("/view/HistorialProformaView.fxml"))
+                        "fas-file-alt", () -> abrirVista("/view/HistorialProformaView.fxml")),
+                tarjeta("REPORTE_VENTAS", "Ventas por producto, marca y grupo",
+                        "Cantidad y monto vendidos por producto, marca o grupo con ranking",
+                        "fas-sort-amount-down", () -> abrirVista("/view/VentasProductoView.fxml"))
         ));
         agregar(secciones, seccion("Compras", "fas-truck-loading",
                 tarjeta("REPORTE_COMPRAS", "Historial de compras", "Facturas de compra y proveedores",
