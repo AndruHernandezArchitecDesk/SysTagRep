@@ -1447,6 +1447,48 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(42)
+    void cargaVentasVendedorViewConRankingYMetas() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS"));
+        try {
+            Object controller = cargar("/view/VentasVendedorView.fxml");
+            assertNotNull(controller, "controller VentasVendedorController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "tblMetas", "lblResumenMetas"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(5, tabla.getColumns().size(),
+                    "columnas: #, vendedor, facturas, venta neta y ticket");
+
+            java.lang.reflect.Field fm = campo(controller, "tblMetas");
+            fm.setAccessible(true);
+            javafx.scene.control.TableView<?> metas = (javafx.scene.control.TableView<?>) fm.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(8, metas.getColumns().size(),
+                    "metas: entidad, tipo, período, ventas, objetivo, faltante, avance y estado");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.ESTE_MES,
+                    preset, "ventas por vendedor abre con el mes en curso");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null

@@ -71,6 +71,7 @@ public class AppContext {
     public final ClasificacionAbcReporteDAO clasificacionAbcReporteDAO;
     public final VentasProductoReporteDAO ventasProductoReporteDAO;
     public final VentasClienteReporteDAO ventasClienteReporteDAO;
+    public final VentasVendedorReporteDAO ventasVendedorReporteDAO;
     public final ProveedorDAO proveedorDAO;
     public final CuentaPorPagarDAO cuentaPorPagarDAO;
     public final EntidadFinancieraDAO entidadFinancieraDAO;
@@ -259,6 +260,10 @@ public class AppContext {
         );
         this.prestamoService = new PrestamoService(prestamoDAO, entidadFinancieraDAO, ventaResumenDAO);
         this.alertaService = new AlertaService(alertaDAO, inventarioDAO, cuentaPorCobrarDAO, prestamoDAO, prestamoService);
+        // Metas con la misma instancia de préstamos y servicio que usan las alertas.
+        this.ventasVendedorReporteDAO = dao(
+                () -> new VentasVendedorReporteDAOPostgres(prestamoDAO, prestamoService),
+                () -> new VentasVendedorReporteDAORest(restClient));
         this.cajaService = new CajaService(cajaSesionDAO, cajaMovimientoDAO);
         this.certificadoAlertaService = new CertificadoAlertaService(certificadoEstadoDAO, empresaDAO);
         this.servicioReintentoSri = new ServicioReintentoSri(

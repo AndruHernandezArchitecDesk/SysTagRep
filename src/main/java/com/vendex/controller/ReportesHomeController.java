@@ -61,7 +61,10 @@ public class ReportesHomeController implements Initializable {
                         "fas-sort-amount-down", () -> abrirVista("/view/VentasProductoView.fxml")),
                 tarjeta("REPORTE_VENTAS", "Ventas por cliente",
                         "Monto neto, facturas, ticket promedio y clientes inactivos",
-                        "fas-user-tag", () -> abrirVista("/view/VentasClienteView.fxml"))
+                        "fas-user-tag", () -> abrirVista("/view/VentasClienteView.fxml")),
+                tarjeta("REPORTE_VENTAS", "Ventas por vendedor y metas",
+                        "Ranking de vendedores y cumplimiento de metas diarias o semanales",
+                        "fas-user-tie", () -> abrirVista("/view/VentasVendedorView.fxml"))
         ));
         agregar(secciones, seccion("Compras", "fas-truck-loading",
                 tarjeta("REPORTE_COMPRAS", "Historial de compras", "Facturas de compra y proveedores",
