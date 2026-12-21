@@ -1489,6 +1489,148 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(43)
+    void cargaUtilidadMargenViewConModosYExportacion() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS", "REPORTE_FINANCIERO"));
+        try {
+            Object controller = cargar("/view/UtilidadMargenView.fxml");
+            assertNotNull(controller, "controller UtilidadMargenController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "cmbModo"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(8, tabla.getColumns().size(),
+                    "por producto: #, código, descripción, unidades, venta, costo, utilidad y margen %");
+
+            java.lang.reflect.Field fm = campo(controller, "cmbModo");
+            fm.setAccessible(true);
+            javafx.scene.control.ComboBox<?> modo =
+                    (javafx.scene.control.ComboBox<?>) fm.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(2, modo.getItems().size(),
+                    "modos: por producto y por factura");
+            org.junit.jupiter.api.Assertions.assertEquals("Producto", String.valueOf(modo.getValue()),
+                    "abre por producto");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.ESTE_MES,
+                    preset, "utilidad y margen abre con el mes en curso");
+
+            // Cambiar a modo por factura: se reconstruyen las columnas (9 columnas).
+            java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.atomic.AtomicReference<Throwable> error =
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            Platform.runLater(() -> {
+                try {
+                    @SuppressWarnings("unchecked")
+                    javafx.scene.control.ComboBox<Object> combo =
+                            (javafx.scene.control.ComboBox<Object>) fm.get(controller);
+                    combo.setValue(combo.getItems().get(1));
+                    if (combo.getOnAction() != null) {
+                        combo.getOnAction().handle(new javafx.event.ActionEvent());
+                    }
+                } catch (Throwable t) {
+                    error.set(t);
+                } finally {
+                    latch.countDown();
+                }
+            });
+            org.junit.jupiter.api.Assertions.assertTrue(latch.await(5, TimeUnit.SECONDS),
+                    "cambio de modo en el hilo FX");
+            if (error.get() != null) throw new AssertionError("cambio de modo falló", error.get());
+            org.junit.jupiter.api.Assertions.assertEquals(9, tabla.getColumns().size(),
+                    "por factura: #, comprobante, fecha, cliente, unidades, venta, costo, utilidad y margen %");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
+    @Test
+    @Order(44)
+    void utilidadMargenSoloVisibleYAccesibleParaDueno() throws Exception {
+        // Un rol operativo con REPORTE_FINANCIERO (como CAJERO por defecto) no ve ni accede.
+        com.vendex.model.Usuario cajero = new com.vendex.model.Usuario();
+        cajero.setId(2);
+        cajero.setRol("CAJERO");
+        com.vendex.util.SesionActual.setUsuarioForTest(cajero);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS", "REPORTE_FINANCIERO"));
+        try {
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    com.vendex.util.PermisosReporte.puedeVerUtilidadYMargen(),
+                    "CAJERO no es dueño/administrador");
+            Object controller = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field f = controller.getClass().getDeclaredField("contenedorSecciones");
+            f.setAccessible(true);
+            javafx.scene.Node secciones = (javafx.scene.Node) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertFalse(contieneTexto(secciones, "Utilidad y margen"),
+                    "tarjeta oculta para roles que no son dueño/administrador");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+
+        // Dueño/administrador sin REPORTE_FINANCIERO tampoco accede.
+        com.vendex.model.Usuario admin = new com.vendex.model.Usuario();
+        admin.setId(1);
+        admin.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(admin);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS"));
+        try {
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    com.vendex.util.PermisosReporte.puedeVerUtilidadYMargen(),
+                    "requiere el permiso REPORTE_FINANCIERO del paso 2");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+
+        // Dueño/administrador con REPORTE_FINANCIERO sí ve la tarjeta.
+        com.vendex.util.SesionActual.setUsuarioForTest(admin);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS", "REPORTE_FINANCIERO"));
+        try {
+            org.junit.jupiter.api.Assertions.assertTrue(
+                    com.vendex.util.PermisosReporte.puedeVerUtilidadYMargen(),
+                    "dueño/administrador con REPORTE_FINANCIERO");
+            Object controller = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field f = controller.getClass().getDeclaredField("contenedorSecciones");
+            f.setAccessible(true);
+            javafx.scene.Node secciones = (javafx.scene.Node) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertTrue(contieneTexto(secciones, "Utilidad y margen"),
+                    "tarjeta visible para dueño/administrador");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
+    private boolean contieneTexto(javafx.scene.Node nodo, String texto) {
+        if (nodo instanceof javafx.scene.control.Label label && texto.equals(label.getText())) return true;
+        if (nodo instanceof javafx.scene.control.Button boton) {
+            if (texto.equals(boton.getText())) return true;
+            if (boton.getGraphic() != null && contieneTexto(boton.getGraphic(), texto)) return true;
+        }
+        if (nodo instanceof javafx.scene.Parent padre) {
+            for (var hijo : padre.getChildrenUnmodifiable()) {
+                if (contieneTexto(hijo, texto)) return true;
+            }
+        }
+        return false;
+    }
+
     private boolean contienePanelVendexi(javafx.scene.Node nodo) {
         if (nodo.getStyleClass().contains("vendexi-panel")) return true;
         if (nodo instanceof javafx.scene.control.ScrollPane scroll && scroll.getContent() != null

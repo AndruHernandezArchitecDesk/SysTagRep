@@ -72,6 +72,7 @@ public class AppContext {
     public final VentasProductoReporteDAO ventasProductoReporteDAO;
     public final VentasClienteReporteDAO ventasClienteReporteDAO;
     public final VentasVendedorReporteDAO ventasVendedorReporteDAO;
+    public final UtilidadMargenReporteDAO utilidadMargenReporteDAO;
     public final ProveedorDAO proveedorDAO;
     public final CuentaPorPagarDAO cuentaPorPagarDAO;
     public final EntidadFinancieraDAO entidadFinancieraDAO;
@@ -264,6 +265,9 @@ public class AppContext {
         this.ventasVendedorReporteDAO = dao(
                 () -> new VentasVendedorReporteDAOPostgres(prestamoDAO, prestamoService),
                 () -> new VentasVendedorReporteDAORest(restClient));
+        this.utilidadMargenReporteDAO = dao(
+                UtilidadMargenReporteDAOPostgres::new,
+                () -> new UtilidadMargenReporteDAORest(restClient));
         this.cajaService = new CajaService(cajaSesionDAO, cajaMovimientoDAO);
         this.certificadoAlertaService = new CertificadoAlertaService(certificadoEstadoDAO, empresaDAO);
         this.servicioReintentoSri = new ServicioReintentoSri(

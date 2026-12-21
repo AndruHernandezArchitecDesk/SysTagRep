@@ -1107,6 +1107,10 @@ public class MainController implements Initializable {
     private boolean tienePermisoParaRuta(String ruta) {
         // El Centro de reportes se abre con cualquier permiso de Reportería.
         if ("/view/ReportesHomeView.fxml".equals(ruta)) return tieneAlgunPermisoReporte();
+        // Utilidad y margen: solo dueño/administrador con REPORTE_FINANCIERO.
+        if ("/view/UtilidadMargenView.fxml".equals(ruta)) {
+            return com.vendex.util.PermisosReporte.puedeVerUtilidadYMargen();
+        }
         // mapeo ruta → permiso (si no está mapeado, permitir por compat)
         String perm = switch (ruta) {
             case "/view/FacturaView.fxml" -> "FACTURA_EMITIR";

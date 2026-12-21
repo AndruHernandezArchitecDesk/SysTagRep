@@ -1,5 +1,6 @@
 package com.vendex.controller;
 
+import com.vendex.util.PermisosReporte;
 import com.vendex.util.SesionActual;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -64,7 +65,10 @@ public class ReportesHomeController implements Initializable {
                         "fas-user-tag", () -> abrirVista("/view/VentasClienteView.fxml")),
                 tarjeta("REPORTE_VENTAS", "Ventas por vendedor y metas",
                         "Ranking de vendedores y cumplimiento de metas diarias o semanales",
-                        "fas-user-tie", () -> abrirVista("/view/VentasVendedorView.fxml"))
+                        "fas-user-tie", () -> abrirVista("/view/VentasVendedorView.fxml")),
+                tarjetaDueno("REPORTE_FINANCIERO", "Utilidad y margen",
+                        "Venta neta, costo, utilidad y margen por producto o por factura",
+                        "fas-percentage", () -> abrirVista("/view/UtilidadMargenView.fxml"))
         ));
         agregar(secciones, seccion("Compras", "fas-truck-loading",
                 tarjeta("REPORTE_COMPRAS", "Historial de compras", "Facturas de compra y proveedores",
@@ -141,6 +145,12 @@ public class ReportesHomeController implements Initializable {
         FlowPane fila = new FlowPane(12, 12);
         fila.getChildren().addAll(visibles);
         return new VBox(10, etiqueta, fila);
+    }
+
+    /** Tarjeta visible solo para el dueño/administrador (utilidad y margen). */
+    private Button tarjetaDueno(String permiso, String titulo, String descripcion, String icono, Runnable accion) {
+        if (!PermisosReporte.esDuenoOAdministrador()) return null;
+        return tarjeta(permiso, titulo, descripcion, icono, accion);
     }
 
     private Button tarjeta(String permiso, String titulo, String descripcion, String icono, Runnable accion) {

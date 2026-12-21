@@ -309,6 +309,20 @@ public abstract class ReporteBaseController<T> implements Initializable {
     }
 
     private void configurarColumnas() {
+        agregarColumnas();
+
+        tblReporte.getSelectionModel().selectedItemProperty()
+                .addListener((obs, antes, ahora) -> alSeleccionar(ahora));
+        tblReporte.setRowFactory(tv -> {
+            TableRow<T> fila = new TableRow<>();
+            fila.setOnMouseClicked(e -> {
+                if (e.getClickCount() == 2 && !fila.isEmpty()) alDobleClic(fila.getItem());
+            });
+            return fila;
+        });
+    }
+
+    private void agregarColumnas() {
         for (ColumnaReporte<T> spec : columnas()) {
             if (spec == null) continue;
             TableColumn<T, Object> columna = new TableColumn<>(spec.titulo());
@@ -330,16 +344,14 @@ public abstract class ReporteBaseController<T> implements Initializable {
             tblReporte.getColumns().add(columna);
         }
         SortTable.agregarBotones(tblReporte);
+    }
 
-        tblReporte.getSelectionModel().selectedItemProperty()
-                .addListener((obs, antes, ahora) -> alSeleccionar(ahora));
-        tblReporte.setRowFactory(tv -> {
-            TableRow<T> fila = new TableRow<>();
-            fila.setOnMouseClicked(e -> {
-                if (e.getClickCount() == 2 && !fila.isEmpty()) alDobleClic(fila.getItem());
-            });
-            return fila;
-        });
+    /** Rehace las columnas cuando el reporte cambia de modo de visualización. */
+    protected final void reconstruirColumnas() {
+        if (tblReporte == null) return;
+        tblReporte.getSortOrder().clear();
+        tblReporte.getColumns().clear();
+        agregarColumnas();
     }
 
     private void configurarEventos() {
