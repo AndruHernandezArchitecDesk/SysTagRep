@@ -325,7 +325,7 @@
 }
 
 .perchero-bloque-libre {
-    -fx-border-color: -fx-accent-green;
+    -fx-border-color: -fx-accent-success;
 }
 
 .perchero-bloque-ocupado {
@@ -337,7 +337,7 @@
     -fx-border-color: -fx-accent-primary;
 }
 
-.estado-disponible { -fx-text-fill: -fx-accent-green; -fx-font-weight: bold; }
+.estado-disponible { -fx-text-fill: -fx-accent-success; -fx-font-weight: bold; }
 .estado-ocupado { -fx-text-fill: -fx-accent-danger; -fx-font-weight: bold; }
 
 /* Gestion Stock - estructura */
