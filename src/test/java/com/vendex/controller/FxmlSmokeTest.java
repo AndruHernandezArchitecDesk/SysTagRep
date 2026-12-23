@@ -1617,6 +1617,143 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(45)
+    void cargaComprasProveedorViewConFiltrosYExportacion() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_COMPRAS"));
+        try {
+            Object controller = cargar("/view/ComprasProveedorView.fxml");
+            assertNotNull(controller, "controller ComprasProveedorController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(7, tabla.getColumns().size(),
+                    "compras por proveedor: #, proveedor, identificación, facturas, monto, crédito y última compra");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.ESTE_MES,
+                    preset, "compras por proveedor abre con el mes en curso");
+
+            Object home = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field fh = home.getClass().getDeclaredField("contenedorSecciones");
+            fh.setAccessible(true);
+            javafx.scene.Node secciones = (javafx.scene.Node) fh.get(home);
+            org.junit.jupiter.api.Assertions.assertTrue(contieneTexto(secciones, "Compras por proveedor"),
+                    "tarjeta visible en la sección Compras");
+            org.junit.jupiter.api.Assertions.assertTrue(contieneTexto(secciones, "Evolución de costos"),
+                    "tarjeta de evolución de costos visible en Compras");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
+    @Test
+    @Order(46)
+    void cargaEvolucionCostosViewConModosYResumen() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_COMPRAS"));
+        try {
+            Object controller = cargar("/view/EvolucionCostosView.fxml");
+            assertNotNull(controller, "controller EvolucionCostosController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "cmbModo"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(10, tabla.getColumns().size(),
+                    "resumen: #, código, descripción, costo actual, anterior, variación $, %, última compra, último costo y compras");
+
+            java.lang.reflect.Field fm = campo(controller, "cmbModo");
+            fm.setAccessible(true);
+            javafx.scene.control.ComboBox<?> modo =
+                    (javafx.scene.control.ComboBox<?>) fm.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(2, modo.getItems().size(),
+                    "modos: resumen por producto e historial de compras");
+            org.junit.jupiter.api.Assertions.assertEquals("Resumen por producto", String.valueOf(modo.getValue()),
+                    "abre con el resumen por producto");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.ESTE_MES,
+                    preset, "evolución de costos abre con el mes en curso");
+
+            // Cambiar a historial de compras: se reconstruyen las columnas (11 columnas).
+            java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.atomic.AtomicReference<Throwable> error =
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            Platform.runLater(() -> {
+                try {
+                    @SuppressWarnings("unchecked")
+                    javafx.scene.control.ComboBox<Object> combo =
+                            (javafx.scene.control.ComboBox<Object>) fm.get(controller);
+                    combo.setValue(combo.getItems().get(1));
+                    if (combo.getOnAction() != null) {
+                        combo.getOnAction().handle(new javafx.event.ActionEvent());
+                    }
+                } catch (Throwable t) {
+                    error.set(t);
+                } finally {
+                    latch.countDown();
+                }
+            });
+            org.junit.jupiter.api.Assertions.assertTrue(latch.await(5, TimeUnit.SECONDS),
+                    "cambio de modo en el hilo FX");
+            if (error.get() != null) throw new AssertionError("cambio de modo falló", error.get());
+            org.junit.jupiter.api.Assertions.assertEquals(11, tabla.getColumns().size(),
+                    "historial: #, fecha, código, descripción, proveedor, factura, cantidad, costo unitario, anterior, variación $ y %");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+
+        // Sin REPORTE_COMPRAS no se ve ni se puede abrir (permiso de categoría Compras).
+        com.vendex.model.Usuario vendedor = new com.vendex.model.Usuario();
+        vendedor.setId(2);
+        vendedor.setRol("VENDEDOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(vendedor);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS"));
+        try {
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    com.vendex.util.PermisosReporte.puedeVerCompras(),
+                    "sin REPORTE_COMPRAS no puede ver reportes de compras");
+            Object home = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field fh = home.getClass().getDeclaredField("contenedorSecciones");
+            fh.setAccessible(true);
+            javafx.scene.Node secciones = (javafx.scene.Node) fh.get(home);
+            org.junit.jupiter.api.Assertions.assertFalse(contieneTexto(secciones, "Compras por proveedor"),
+                    "tarjeta oculta sin REPORTE_COMPRAS");
+            org.junit.jupiter.api.Assertions.assertFalse(contieneTexto(secciones, "Evolución de costos"),
+                    "tarjeta de evolución oculta sin REPORTE_COMPRAS");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
     private boolean contieneTexto(javafx.scene.Node nodo, String texto) {
         if (nodo instanceof javafx.scene.control.Label label && texto.equals(label.getText())) return true;
         if (nodo instanceof javafx.scene.control.Button boton) {

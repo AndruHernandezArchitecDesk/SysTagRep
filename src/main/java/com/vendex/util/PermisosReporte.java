@@ -7,11 +7,13 @@ import java.util.Locale;
 /**
  * Reglas de acceso específicas de Reportería. Utilidad y margen queda
  * restringido al dueño/administrador y requiere el permiso
- * {@code REPORTE_FINANCIERO} del paso 2.
+ * {@code REPORTE_FINANCIERO} del paso 2. Los reportes de compras requieren el
+ * permiso {@code REPORTE_COMPRAS}.
  */
 public final class PermisosReporte {
 
     public static final String PERMISO_UTILIDAD = "REPORTE_FINANCIERO";
+    public static final String PERMISO_COMPRAS = "REPORTE_COMPRAS";
 
     private PermisosReporte() {}
 
@@ -24,5 +26,9 @@ public final class PermisosReporte {
 
     public static boolean puedeVerUtilidadYMargen() {
         return esDuenoOAdministrador() && SesionActual.tienePermiso(PERMISO_UTILIDAD);
+    }
+
+    public static boolean puedeVerCompras() {
+        return SesionActual.tienePermiso(PERMISO_COMPRAS);
     }
 }

@@ -72,7 +72,13 @@ public class ReportesHomeController implements Initializable {
         ));
         agregar(secciones, seccion("Compras", "fas-truck-loading",
                 tarjeta("REPORTE_COMPRAS", "Historial de compras", "Facturas de compra y proveedores",
-                        "fas-truck", () -> abrirVista("/view/HistorialCompraView.fxml"))
+                        "fas-truck", () -> abrirVista("/view/HistorialCompraView.fxml")),
+                tarjeta("REPORTE_COMPRAS", "Compras por proveedor",
+                        "Monto comprado, facturas, crédito pendiente y última compra",
+                        "fas-truck-loading", () -> abrirVista("/view/ComprasProveedorView.fxml")),
+                tarjeta("REPORTE_COMPRAS", "Evolución de costos",
+                        "Costo actual de cada producto frente a compras anteriores e historial",
+                        "fas-chart-line", () -> abrirVista("/view/EvolucionCostosView.fxml"))
         ));
         agregar(secciones, seccion("Inventario", "fas-boxes",
                 tarjeta("REPORTE_INVENTARIO", "Historial de productos", "Movimientos, precios y modificaciones",
