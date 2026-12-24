@@ -13,6 +13,7 @@ import java.util.Locale;
 public final class PermisosReporte {
 
     public static final String PERMISO_UTILIDAD = "REPORTE_FINANCIERO";
+    public static final String PERMISO_FINANCIERO = "REPORTE_FINANCIERO";
     public static final String PERMISO_COMPRAS = "REPORTE_COMPRAS";
 
     private PermisosReporte() {}
@@ -30,5 +31,9 @@ public final class PermisosReporte {
 
     public static boolean puedeVerCompras() {
         return SesionActual.tienePermiso(PERMISO_COMPRAS);
+    }
+
+    public static boolean puedeVerFinanciero() {
+        return SesionActual.tienePermiso(PERMISO_FINANCIERO);
     }
 }

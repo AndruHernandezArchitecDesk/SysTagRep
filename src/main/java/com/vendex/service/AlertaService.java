@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import com.vendex.dao.InventarioDAOPostgres;
@@ -18,11 +17,11 @@ import com.vendex.dao.AlertaDAOPostgres;
 import com.vendex.dao.PrestamoDAO;
 import com.vendex.dao.PrestamoDAOPostgres;
 import com.vendex.model.Prestamo;
+import com.vendex.util.AlertaCuotaUtil;
 
 public class AlertaService {
 
     private static final int UMBRAL_STOCK_BAJO = 5;
-    private static final int DIAS_CUOTA_PROXIMA = 2;
 
     private final AlertaDAO alertaDAO;
     private final InventarioDAO inventarioDAO;
@@ -167,13 +166,13 @@ public class AlertaService {
             LocalDate venc = (LocalDate) fila[4];
             BigDecimal falta = (BigDecimal) fila[7];
             if (venc == null) continue;
-            if (venc.isBefore(hoy)) {
-                long dias = ChronoUnit.DAYS.between(venc, hoy);
+            if (AlertaCuotaUtil.esVencida(venc, hoy)) {
+                long dias = AlertaCuotaUtil.diasVencida(venc, hoy);
                 String msg = String.format("Préstamo cuota VENCIDA #%d — %s — falta $%s — vencida hace %d día(s)",
                         numero, entidad, falta.setScale(2), dias);
                 lista.add(new Alerta("PRESTAMO_CUOTA_VENCIDA", msg, cuotaId, "PRESTAMO"));
-            } else if (!venc.isAfter(hoy.plusDays(DIAS_CUOTA_PROXIMA))) {
-                long dias = ChronoUnit.DAYS.between(hoy, venc);
+            } else if (AlertaCuotaUtil.esPorVencer(venc, hoy)) {
+                long dias = AlertaCuotaUtil.diasParaVencer(venc, hoy);
                 String cuando = dias == 0 ? "vence HOY" : "vence en " + dias + " día(s)";
                 String msg = String.format("Préstamo cuota #%d — %s — $%s — %s",
                         numero, entidad, falta.setScale(2), cuando);

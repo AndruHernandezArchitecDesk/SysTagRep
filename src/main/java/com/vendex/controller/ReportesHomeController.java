@@ -107,7 +107,10 @@ public class ReportesHomeController implements Initializable {
                         "fas-clock", () -> abrirVista("/view/AntiguedadSaldoView.fxml")),
                 tarjeta("REPORTE_FINANCIERO", "Estado de cuenta",
                         "Movimientos y saldo acumulado por cliente o proveedor",
-                        "fas-file-invoice", () -> abrirVista("/view/EstadoCuentaView.fxml"))
+                        "fas-file-invoice", () -> abrirVista("/view/EstadoCuentaView.fxml")),
+                tarjeta("REPORTE_FINANCIERO", "Préstamos y cuotas",
+                        "Cuotas pagadas y pendientes, saldo y próximos vencimientos",
+                        "fas-coins", () -> abrirVista("/view/PrestamosCuotasView.fxml"))
         ));
         agregar(secciones, seccion("Tributario (SRI)", "fas-stamp",
                 tarjeta("REPORTE_TRIBUTARIO", "Comprobantes por estado",

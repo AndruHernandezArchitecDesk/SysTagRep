@@ -42,6 +42,7 @@ public final class CatalogoVistas {
         m.put("Utilidad y margen", "/view/UtilidadMargenView.fxml");
         m.put("Compras por proveedor", "/view/ComprasProveedorView.fxml");
         m.put("Evolución de costos", "/view/EvolucionCostosView.fxml");
+        m.put("Préstamos y cuotas", "/view/PrestamosCuotasView.fxml");
         m.put("Comprobantes por estado", "/view/ComprobanteEstadoView.fxml");
         m.put("Resumen de IVA", "/view/ResumenIvaView.fxml");
         m.put("Retenciones emitidas", "/view/RetencionReporteView.fxml");
