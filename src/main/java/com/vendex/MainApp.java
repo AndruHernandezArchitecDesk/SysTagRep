@@ -81,6 +81,7 @@ public class MainApp extends Application {
         try { DatabaseConnection.ensureLicenciasCentralSchema(); } catch (Exception e) { System.err.println("No se pudo asegurar esquema licencias centrales: " + e.getMessage()); }
         try { DatabaseConnection.ensureFase7Schema(); } catch (Exception e) { System.err.println("No se pudo asegurar esquema Fase 7: " + e.getMessage()); }
         try { DatabaseConnection.ensurePrestamoSchema(); } catch (Exception e) { System.err.println("No se pudo asegurar esquema préstamos: " + e.getMessage()); }
+        try { DatabaseConnection.ensureIndicesReporteria(); } catch (Exception e) { System.err.println("No se pudieron asegurar índices de reportería: " + e.getMessage()); }
         // SRI contingencia: cola persistente todo a cola (desacople mostrador)
         try { com.vendex.service.ServicioReintentoSri.getInstance().start(); } catch (Exception e) { System.err.println("No se pudo iniciar SRI reintento: " + e.getMessage()); }
         // Host local: licencia local. PC cliente con db.url remota: licencia CENTRAL registrada en dbTag.
