@@ -26,6 +26,7 @@ public final class CatalogoVistas {
         m.put("Historial de Proformas", "/view/HistorialProformaView.fxml");
         m.put("Cierres de Caja", "/view/CierreCajaView.fxml");
         m.put("Cierres de caja", "/view/CierreCajaView.fxml");
+        m.put("Flujo de caja", "/view/FlujoCajaView.fxml");
         m.put("Antigüedad de saldos", "/view/AntiguedadSaldoView.fxml");
         m.put("Antiguedad de saldos", "/view/AntiguedadSaldoView.fxml");
         m.put("Estado de cuenta", "/view/EstadoCuentaView.fxml");

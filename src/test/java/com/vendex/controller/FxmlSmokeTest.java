@@ -1850,6 +1850,71 @@ class FxmlSmokeTest {
         }
     }
 
+    @Test
+    @Order(48)
+    void cargaFlujoCajaViewConFiltrosYExportacion() throws Exception {
+        com.vendex.model.Usuario u = new com.vendex.model.Usuario();
+        u.setId(1);
+        u.setRol("CONTADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(u);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_FINANCIERO"));
+        try {
+            Object controller = cargar("/view/FlujoCajaView.fxml");
+            assertNotNull(controller, "controller FlujoCajaController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte base");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(10, tabla.getColumns().size(),
+                    "fecha, sesión, tipo, rubro, descripción, referencia, ingreso, egreso, saldo y usuario");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.ESTE_MES,
+                    preset, "flujo de caja abre en el mes en curso");
+
+            org.junit.jupiter.api.Assertions.assertEquals("/view/FlujoCajaView.fxml",
+                    com.vendex.util.CatalogoVistas.rutaDe("Flujo de caja"));
+
+            Object home = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field fh = home.getClass().getDeclaredField("contenedorSecciones");
+            fh.setAccessible(true);
+            javafx.scene.Node secciones = (javafx.scene.Node) fh.get(home);
+            org.junit.jupiter.api.Assertions.assertTrue(contieneTexto(secciones, "Flujo de caja"),
+                    "tarjeta visible en la sección Financiero");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+
+        com.vendex.model.Usuario vendedor = new com.vendex.model.Usuario();
+        vendedor.setId(2);
+        vendedor.setRol("VENDEDOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(vendedor);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_VENTAS"));
+        try {
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    com.vendex.util.PermisosReporte.puedeVerFinanciero(),
+                    "sin REPORTE_FINANCIERO no puede ver el flujo de caja");
+            Object home = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field fh = home.getClass().getDeclaredField("contenedorSecciones");
+            fh.setAccessible(true);
+            javafx.scene.Node secciones = (javafx.scene.Node) fh.get(home);
+            org.junit.jupiter.api.Assertions.assertFalse(contieneTexto(secciones, "Flujo de caja"),
+                    "tarjeta oculta sin REPORTE_FINANCIERO");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
     private boolean contieneTexto(javafx.scene.Node nodo, String texto) {
         if (nodo instanceof javafx.scene.control.Label label && texto.equals(label.getText())) return true;
         if (nodo instanceof javafx.scene.control.Button boton) {
