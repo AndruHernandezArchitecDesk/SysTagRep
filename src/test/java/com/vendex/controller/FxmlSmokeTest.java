@@ -824,8 +824,8 @@ class FxmlSmokeTest {
             Object contenedor = f.get(controller);
             assertNotNull(contenedor, "contenedorSecciones cableado desde FXML");
             javafx.scene.layout.VBox secciones = (javafx.scene.layout.VBox) contenedor;
-            org.junit.jupiter.api.Assertions.assertEquals(7, secciones.getChildren().size(),
-                    "secciones visibles: Dashboards, Ventas, Compras, Inventario, Financiero, Tributario y Alertas");
+            org.junit.jupiter.api.Assertions.assertEquals(8, secciones.getChildren().size(),
+                    "secciones visibles: Dashboards, Ventas, Compras, Inventario, Financiero, Tributario, Auditoría y Alertas");
         } finally {
             com.vendex.util.SesionActual.cerrar();
         }
@@ -1910,6 +1910,76 @@ class FxmlSmokeTest {
             javafx.scene.Node secciones = (javafx.scene.Node) fh.get(home);
             org.junit.jupiter.api.Assertions.assertFalse(contieneTexto(secciones, "Flujo de caja"),
                     "tarjeta oculta sin REPORTE_FINANCIERO");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+    }
+
+
+    @Test
+    @Order(49)
+    void cargaAuditoriaViewConFiltrosYExportacion() throws Exception {
+        com.vendex.model.Usuario admin = new com.vendex.model.Usuario();
+        admin.setId(1);
+        admin.setRol("ADMINISTRADOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(admin);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_AUDITORIA"));
+        try {
+            Object controller = cargar("/view/AuditoriaView.fxml");
+            assertNotNull(controller, "controller AuditoriaController");
+            for (String campo : new String[]{"tblReporte", "txtBuscar", "dpDesde", "dpHasta",
+                    "cmbPreset", "cmbSucursal", "cmbPageSize", "btnAnterior", "btnSiguiente",
+                    "lblPaginaInfo", "lblTotales", "btnExportarExcel", "btnExportarPdf",
+                    "cmbUsuario", "cmbAccion", "cmbModulo", "chkDenegados"}) {
+                java.lang.reflect.Field f = campo(controller, campo);
+                f.setAccessible(true);
+                assertNotNull(f.get(controller), campo + " cableado desde el reporte");
+            }
+            java.lang.reflect.Field f = campo(controller, "tblReporte");
+            f.setAccessible(true);
+            javafx.scene.control.TableView<?> tabla = (javafx.scene.control.TableView<?>) f.get(controller);
+            org.junit.jupiter.api.Assertions.assertEquals(7, tabla.getColumns().size(),
+                    "fecha y hora, usuario, acción, módulo, resultado, detalle y sucursal");
+
+            java.lang.reflect.Field fp = campo(controller, "cmbPreset");
+            fp.setAccessible(true);
+            Object preset = ((javafx.scene.control.ComboBox<?>) fp.get(controller)).getValue();
+            org.junit.jupiter.api.Assertions.assertEquals(com.vendex.reportes.PresetFecha.ESTE_ANO,
+                    preset, "auditoría abre en el año en curso");
+
+            org.junit.jupiter.api.Assertions.assertEquals("/view/AuditoriaView.fxml",
+                    com.vendex.util.CatalogoVistas.rutaDe("Auditoría"));
+            org.junit.jupiter.api.Assertions.assertTrue(
+                    com.vendex.util.PermisosReporte.puedeVerAuditoria(),
+                    "dueño/administrador con REPORTE_AUDITORIA");
+
+            Object home = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field fh = home.getClass().getDeclaredField("contenedorSecciones");
+            fh.setAccessible(true);
+            javafx.scene.Node secciones = (javafx.scene.Node) fh.get(home);
+            org.junit.jupiter.api.Assertions.assertTrue(contieneTexto(secciones, "Auditoría de acciones"),
+                    "tarjeta visible en la sección Auditoría");
+        } finally {
+            com.vendex.util.SesionActual.cerrar();
+        }
+
+        com.vendex.model.Usuario vendedor = new com.vendex.model.Usuario();
+        vendedor.setId(2);
+        vendedor.setRol("VENDEDOR");
+        com.vendex.util.SesionActual.setUsuarioForTest(vendedor);
+        com.vendex.util.SesionActual.setPermisosForTest(java.util.Set.of(
+                "REPORTE_VER", "REPORTE_AUDITORIA"));
+        try {
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    com.vendex.util.PermisosReporte.puedeVerAuditoria(),
+                    "un vendedor con el permiso no puede ver la auditoría");
+            Object home = cargar("/view/ReportesHomeView.fxml");
+            java.lang.reflect.Field fh = home.getClass().getDeclaredField("contenedorSecciones");
+            fh.setAccessible(true);
+            javafx.scene.Node secciones = (javafx.scene.Node) fh.get(home);
+            org.junit.jupiter.api.Assertions.assertFalse(contieneTexto(secciones, "Auditoría de acciones"),
+                    "tarjeta oculta para no dueño/administrador");
         } finally {
             com.vendex.util.SesionActual.cerrar();
         }

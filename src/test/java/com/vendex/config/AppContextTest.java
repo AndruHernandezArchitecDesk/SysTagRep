@@ -30,6 +30,7 @@ public class AppContextTest {
         assertNotNull(ctx.prestamosCuotasReporteDAO);
         assertNotNull(ctx.cierreCajaReporteDAO);
         assertNotNull(ctx.flujoCajaReporteDAO);
+        assertNotNull(ctx.auditoriaReporteDAO);
         // Verificar que segunda llamada devuelve misma instancia (singleton)
         AppContext ctx2 = AppContext.getInstance();
         assertSame(ctx, ctx2);

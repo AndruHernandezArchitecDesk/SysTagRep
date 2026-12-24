@@ -77,7 +77,7 @@ class VendexControllerFactoryTest {
                 "RetencionController", "SeguimientoSriController", "UbicacionController",
                 "UbicacionPercheroController", "UsuarioController", "VendedorController",
                 "ComprasProveedorController", "EvolucionCostosController", "PrestamosCuotasController",
-                "FlujoCajaController"
+                "FlujoCajaController", "AuditoriaController"
         };
         for (String n : registrados) {
             Class<?> c = Class.forName("com.vendex.controller." + n);

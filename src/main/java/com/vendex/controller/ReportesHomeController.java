@@ -131,6 +131,11 @@ public class ReportesHomeController implements Initializable {
         ));
         // Alertas es operativa (también vive en la campana del encabezado):
         // se muestra sin permiso específico de reportes.
+        agregar(secciones, seccion("Auditoría", "fas-user-shield",
+                tarjetaDueno("REPORTE_AUDITORIA", "Auditoría de acciones",
+                        "Quién hizo qué y cuándo: usuarios, acciones, módulos y denegaciones",
+                        "fas-user-shield", () -> abrirVista("/view/AuditoriaView.fxml"))
+        ));
         agregar(secciones, seccion("Alertas", "fas-bell",
                 tarjeta(null, "Alertas", "Stock bajo, cartera vencida, cuotas y metas",
                         "fas-exclamation-triangle", () -> abrirVista("/view/AlertaView.fxml"))

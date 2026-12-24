@@ -59,6 +59,7 @@ public class AppContext {
     public final CajaMovimientoDAO cajaMovimientoDAO;
     public final CierreCajaReporteDAO cierreCajaReporteDAO;
     public final FlujoCajaReporteDAO flujoCajaReporteDAO;
+    public final AuditoriaReporteDAO auditoriaReporteDAO;
     public final ComprobanteEstadoReporteDAO comprobanteEstadoReporteDAO;
     public final ResumenIvaReporteDAO resumenIvaReporteDAO;
     public final RetencionReporteDAO retencionReporteDAO;
@@ -165,6 +166,8 @@ public class AppContext {
                 () -> new CierreCajaReporteDAORest(restClient));
         this.flujoCajaReporteDAO = dao(() -> new FlujoCajaReporteDAOPostgres(),
                 () -> new FlujoCajaReporteDAORest(restClient));
+        this.auditoriaReporteDAO = dao(() -> new AuditoriaReporteDAOPostgres(),
+                () -> new AuditoriaReporteDAORest(restClient));
         this.comprobanteEstadoReporteDAO = dao(() -> new ComprobanteEstadoReporteDAOPostgres(),
                 () -> new ComprobanteEstadoReporteDAORest(restClient));
         this.resumenIvaReporteDAO = dao(() -> new ResumenIvaReporteDAOPostgres(),

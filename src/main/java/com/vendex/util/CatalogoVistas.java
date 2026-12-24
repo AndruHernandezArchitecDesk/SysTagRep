@@ -41,6 +41,9 @@ public final class CatalogoVistas {
         m.put("Ventas por vendedor y metas", "/view/VentasVendedorView.fxml");
         m.put("Ventas por vendedor", "/view/VentasVendedorView.fxml");
         m.put("Utilidad y margen", "/view/UtilidadMargenView.fxml");
+        m.put("Auditoría", "/view/AuditoriaView.fxml");
+        m.put("Auditoria", "/view/AuditoriaView.fxml");
+        m.put("Auditoría de acciones", "/view/AuditoriaView.fxml");
         m.put("Compras por proveedor", "/view/ComprasProveedorView.fxml");
         m.put("Evolución de costos", "/view/EvolucionCostosView.fxml");
         m.put("Préstamos y cuotas", "/view/PrestamosCuotasView.fxml");

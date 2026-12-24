@@ -1111,6 +1111,10 @@ public class MainController implements Initializable {
         if ("/view/UtilidadMargenView.fxml".equals(ruta)) {
             return com.vendex.util.PermisosReporte.puedeVerUtilidadYMargen();
         }
+        // Auditoría de acciones: solo dueño/administrador con REPORTE_AUDITORIA.
+        if ("/view/AuditoriaView.fxml".equals(ruta)) {
+            return com.vendex.util.PermisosReporte.puedeVerAuditoria();
+        }
         // mapeo ruta → permiso (si no está mapeado, permitir por compat)
         String perm = switch (ruta) {
             case "/view/FacturaView.fxml" -> "FACTURA_EMITIR";

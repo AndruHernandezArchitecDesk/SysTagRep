@@ -15,6 +15,7 @@ public final class PermisosReporte {
     public static final String PERMISO_UTILIDAD = "REPORTE_FINANCIERO";
     public static final String PERMISO_FINANCIERO = "REPORTE_FINANCIERO";
     public static final String PERMISO_COMPRAS = "REPORTE_COMPRAS";
+    public static final String PERMISO_AUDITORIA = "REPORTE_AUDITORIA";
 
     private PermisosReporte() {}
 
@@ -35,5 +36,10 @@ public final class PermisosReporte {
 
     public static boolean puedeVerFinanciero() {
         return SesionActual.tienePermiso(PERMISO_FINANCIERO);
+    }
+
+    /** Auditoría de acciones: solo dueño/administrador con REPORTE_AUDITORIA. */
+    public static boolean puedeVerAuditoria() {
+        return esDuenoOAdministrador() && SesionActual.tienePermiso(PERMISO_AUDITORIA);
     }
 }
