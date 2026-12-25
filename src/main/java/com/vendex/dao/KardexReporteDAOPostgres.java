@@ -288,6 +288,7 @@ public class KardexReporteDAOPostgres implements KardexReporteDAO {
                 + " JOIN inventario i ON i.id = fd.inventario_id"
                 + " LEFT JOIN cliente cl ON cl.id = fr.cliente_id"
                 + " WHERE i.estado = true"
+                + "   AND UPPER(TRIM(COALESCE(fr.estado_sri, ''))) NOT IN ('ANULADO', 'ANULADA')"
                 + "   AND " + CODIGO_INV + " = ?"
                 + "   AND " + CODIGO_INV + " <> '000'"
                 + "   AND UPPER(TRIM(COALESCE(i.descripcion, ''))) <> 'SERVICIO LOGISTICO'";
@@ -330,6 +331,7 @@ public class KardexReporteDAOPostgres implements KardexReporteDAO {
                 + " JOIN inventario i ON i.id = COALESCE(ncd.inventario_id, fd.inventario_id)"
                 + " LEFT JOIN factura_registro fr ON fr.id = ncr.factura_registro_id"
                 + " WHERE ncr.reingresa_stock = true"
+                + "   AND UPPER(TRIM(COALESCE(ncr.estado_sri, ''))) NOT IN ('ANULADO', 'ANULADA')"
                 + "   AND i.estado = true"
                 + "   AND " + CODIGO_INV + " = ?"
                 + "   AND " + CODIGO_INV + " <> '000'"
