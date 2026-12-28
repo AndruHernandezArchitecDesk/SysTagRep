@@ -27,6 +27,18 @@
     -fx-gemini-blue: #4285F4;
     -fx-sidebar-bg: #41654A;
     -fx-sidebar-text: #F1F8E9;
+    -fx-icon-default: #526B55;
+    -fx-icon-accent: #43A047;
+    -fx-icon-accent-hover: #388E3C;
+    -fx-icon-button: #263D2A;
+    -fx-icon-on-accent: #FFFFFF;
+    -fx-icon-sidebar: #E4F0E7;
+    -fx-icon-sidebar-hover: #FFFFFF;
+    -fx-icon-sidebar-active: #43A047;
+    -fx-icon-sidebar-selected: #FFFFFF;
+    -fx-icon-avatar: #FFFFFF;
+    -fx-icon-warning: #B45309;
+    -fx-icon-danger: #B91C1C;
     -fx-focus: #1B5E20;
     -fx-action-secondary: #607D8B;
     -fx-action-cancel: #78909C;
@@ -61,13 +73,9 @@
 .sidebar-user-section, .sidebar-footer-section { -fx-background-color: #35553E; }
 .sidebar-footer-section { -fx-border-color: #5F8A6A transparent transparent transparent; }
 .sidebar .label, .nav-group, .nav-item { -fx-text-fill: -fx-sidebar-text; }
-.nav-item .font-icon, .nav-group .font-icon { -fx-icon-color: #E4F0E7; }
-.nav-collapse-btn .font-icon { -fx-icon-color: #E4F0E7; }
-.nav-collapse-btn:hover .font-icon { -fx-icon-color: #FFFFFF; }
 .nav-item:hover, .nav-group:hover { -fx-background-color: #4C7456; }
 .nav-item:pressed, .nav-item:selected { -fx-background-color: #5F8A66; -fx-text-fill: #F1F8E9; }
 .sidebar-item-active { -fx-background-color: #D3E3D6; -fx-text-fill: #2A4030; }
-.sidebar-item-active .font-icon, .quick-access-btn .font-icon { -fx-icon-color: -fx-accent-primary; }
 .quick-access-btn { -fx-background-color: -fx-bg-card; -fx-text-fill: -fx-text-primary; -fx-border-color: -fx-border; }
 .quick-access-btn:hover { -fx-background-color: -fx-bg-card-alt; -fx-border-color: -fx-accent-primary; }
 .quick-access-btn:pressed { -fx-background-color: -fx-accent-primary; -fx-text-fill: #FFFFFF; }
@@ -83,7 +91,6 @@
 .label { -fx-text-fill: -fx-text-primary; }
 .label-title, .text-secondary, .empresa-info, .login-copy { -fx-text-fill: -fx-text-secondary; }
 .titulo, .screen-title { -fx-text-fill: -fx-text-primary; -fx-border-color: transparent transparent transparent -fx-accent-primary; }
-.titulo-icono { -fx-icon-color: -fx-accent-primary; }
 
 .card, .stat-card, .panel-claro, .panel-inventario, .section-card,
 .alert-box, .login-card, .about-log-block, .chat-panel, .perchero-seccion {

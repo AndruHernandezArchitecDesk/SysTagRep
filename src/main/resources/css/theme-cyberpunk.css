@@ -34,6 +34,20 @@
     -fx-sidebar-bg:     #14151F;
     -fx-sidebar-text:   #C9CDD6;
 
+    /* Iconos */
+    -fx-icon-default:           #AAB2C0;
+    -fx-icon-accent:            #2DD4BF;
+    -fx-icon-accent-hover:      #5EEAD4;
+    -fx-icon-button:            #C9CDD6;
+    -fx-icon-on-accent:         #FFFFFF;
+    -fx-icon-sidebar:           #C9CDD6;
+    -fx-icon-sidebar-hover:     #2DD4BF;
+    -fx-icon-sidebar-active:    #0F766E;
+    -fx-icon-sidebar-selected:  #FFFFFF;
+    -fx-icon-avatar:            #2DD4BF;
+    -fx-icon-warning:           #FFD580;
+    -fx-icon-danger:            #FF9AA9;
+
     -fx-font-family: "JetBrains Mono";
     -fx-background-color: -fx-bg-page;
     -fx-text-fill: -fx-text-primary;
@@ -62,7 +76,6 @@
 
 /* ========== TÍTULOS ========== */
 .titulo { -fx-text-fill: -fx-text-primary; }
-.titulo-icono { -fx-icon-color: -fx-accent-primary; }
 
 /* ========== BOTONES ========== */
 .button-primary {
@@ -313,7 +326,6 @@
 }
 
 .about-avatar { -fx-background-color: transparent; }
-.about-avatar-icon { -fx-icon-color: -fx-accent-primary; -fx-icon-size: 30px; }
 .about-subtitle { -fx-text-fill: -fx-text-secondary; -fx-font-size: 11px; }
 .about-divider { -fx-background-color: -fx-border; -fx-min-height: 1; -fx-max-width: 999; }
 .about-version { -fx-text-fill: -fx-accent-primary; -fx-font-size: 12px; }
@@ -371,18 +383,12 @@
     -fx-background-color: -fx-bg-card-alt;
 }
 
-.nav-group .font-icon { -fx-icon-color: #FFFFFF; }
-.nav-collapse-btn .font-icon { -fx-icon-color: #FFFFFF; }
-.nav-collapse-btn:hover .font-icon { -fx-icon-color: -fx-accent-primary; }
-
 .nav-item {
     -fx-background-color: transparent;
     -fx-text-fill: -fx-text-primary;
     -fx-cursor: hand;
     -fx-font-size: 12px;
 }
-
-.nav-item .font-icon { -fx-icon-color: #FFFFFF; }
 
 .nav-item:hover {
     -fx-background-color: -fx-bg-card-alt;
@@ -407,63 +413,8 @@
     -fx-font-weight: bold;
 }
 
-.sidebar-item-active .font-icon {
-    -fx-icon-color: #0F766E;
-}
-
-.quick-access-btn .font-icon { -fx-icon-color: #0F766E; -fx-icon-size: 22px; }
-
-/* ========== SIDEBAR OCULTO ========== */
-.sidebar:hidden {
-    -fx-min-width: 0;
-    -fx-max-width: 0;
-    -fx-padding: 0;
-    -fx-border-width: 0;
-}
-
 /* ========== DARK MODE CLASS ========== */
 .dark-mode { -fx-background-color: -fx-bg-page; }
-
-/* ========== HEADER ICONS DARK ========== */
-.header .font-icon,
-.header .titulo-icono {
-    -fx-icon-color: #FFFFFF;
-}
-
-.btn-orden .font-icon {
-    -fx-icon-color: #FFFFFF;
-}
-
-/* ========== ICONOS DECORATIVOS BLANCOS EN DARK ========== */
-.dark-mode .titulo-icono {
-    -fx-icon-color: #FFFFFF;
-}
-
-.dark-mode FontIcon {
-    -fx-icon-color: #FFFFFF;
-}
-
-.dark-mode .font-icon {
-    -fx-icon-color: #FFFFFF;
-}
-
-.dark-mode .button FontIcon,
-.dark-mode Button FontIcon {
-    -fx-icon-color: #FFFFFF;
-}
-
-.dark-mode .footer-bar FontIcon {
-    -fx-icon-color: #FFFFFF;
-}
-
-/* Excepciones: mantener semantica de banners */
-.dark-mode .banner-warning FontIcon {
-    -fx-icon-color: #B45309;
-}
-
-.dark-mode .banner-danger FontIcon {
-    -fx-icon-color: #B91C1C;
-}
 
 /* ========== BARRA DE ACCESOS RÁPIDOS ========== */
 .quick-access-bar {

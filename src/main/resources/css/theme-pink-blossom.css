@@ -28,6 +28,18 @@
     -fx-gemini-blue: #4285F4;
     -fx-sidebar-bg: #F8BBD0;
     -fx-sidebar-text: #4A2545;
+    -fx-icon-default: #805E78;
+    -fx-icon-accent: #EC4899;
+    -fx-icon-accent-hover: #DB2777;
+    -fx-icon-button: #4A2545;
+    -fx-icon-on-accent: #FFFFFF;
+    -fx-icon-sidebar: #9D3F72;
+    -fx-icon-sidebar-hover: #EC4899;
+    -fx-icon-sidebar-active: #EC4899;
+    -fx-icon-sidebar-selected: #FFFFFF;
+    -fx-icon-avatar: #FFFFFF;
+    -fx-icon-warning: #B45309;
+    -fx-icon-danger: #B91C1C;
     -fx-focus: #BE185D;
     -fx-action-secondary: #8B5E83;
     -fx-action-cancel: #A78B9F;
@@ -51,15 +63,11 @@
 .sidebar-user-section, .sidebar-footer-section { -fx-background-color: #FCE4EC; }
 .sidebar-footer-section { -fx-border-color: -fx-border transparent transparent transparent; }
 .sidebar .label, .nav-group, .nav-item { -fx-text-fill: -fx-sidebar-text; }
-.nav-item .font-icon, .nav-group .font-icon { -fx-icon-color: #9D3F72; }
-.nav-collapse-btn .font-icon { -fx-icon-color: #9D3F72; }
-.nav-collapse-btn:hover .font-icon { -fx-icon-color: -fx-accent-primary; }
 .nav-item:hover, .nav-group:hover { -fx-background-color: #F48FB1; }
 .nav-item:pressed, .nav-item:selected, .sidebar-item-active {
     -fx-background-color: -fx-selection-bg;
     -fx-text-fill: -fx-selection-text;
 }
-.sidebar-item-active .font-icon, .quick-access-btn .font-icon { -fx-icon-color: -fx-accent-primary; }
 .quick-access-btn { -fx-background-color: -fx-bg-card; -fx-text-fill: -fx-text-primary; -fx-border-color: -fx-border; }
 .quick-access-btn:hover { -fx-background-color: -fx-bg-card-alt; -fx-border-color: -fx-accent-primary; }
 .quick-access-btn:pressed { -fx-background-color: -fx-accent-primary; -fx-text-fill: #FFFFFF; }
@@ -75,7 +83,6 @@
 .label { -fx-text-fill: -fx-text-primary; }
 .label-title, .text-secondary, .empresa-info, .login-copy { -fx-text-fill: -fx-text-secondary; }
 .titulo, .screen-title { -fx-text-fill: -fx-text-primary; -fx-border-color: transparent transparent transparent -fx-accent-primary; }
-.titulo-icono { -fx-icon-color: -fx-accent-primary; }
 
 .card, .stat-card, .panel-claro, .panel-inventario, .section-card,
 .alert-box, .login-card, .about-log-block, .chat-panel, .perchero-seccion {

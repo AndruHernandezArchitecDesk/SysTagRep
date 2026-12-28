@@ -28,6 +28,80 @@
     -fx-font-weight: 500;
 }
 
+/* ========== ICONOS (colores definidos por cada tema) ========== */
+/* Ikonli agrega la clase .ikonli-font-icon a sus FontIcon; se admite .font-icon por compatibilidad. */
+.font-icon, .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-default;
+}
+
+.titulo-icono {
+    -fx-icon-color: -fx-icon-accent;
+    -fx-icon-size: 20px;
+}
+
+.button .font-icon, .button .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-button;
+}
+
+.button-primary .font-icon, .button-primary .ikonli-font-icon,
+.btn-guardar .font-icon, .btn-guardar .ikonli-font-icon,
+.button-danger .font-icon, .button-danger .ikonli-font-icon,
+.button-warning .font-icon, .button-warning .ikonli-font-icon,
+.button-secondary .font-icon, .button-secondary .ikonli-font-icon,
+.button-cancel .font-icon, .button-cancel .ikonli-font-icon,
+.about-close-btn .font-icon, .about-close-btn .ikonli-font-icon,
+.btn-enviar .font-icon, .btn-enviar .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-on-accent;
+}
+
+.banner-warning .font-icon, .banner-warning .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-warning;
+}
+
+.banner-danger .font-icon, .banner-danger .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-danger;
+}
+
+.about-avatar-icon {
+    -fx-icon-color: -fx-icon-avatar;
+    -fx-icon-size: 30px;
+}
+
+/* Menú lateral: reposo neutro, acento al pasar el mouse / activo. */
+.nav-item .font-icon, .nav-item .ikonli-font-icon,
+.nav-group .font-icon, .nav-group .ikonli-font-icon,
+.nav-collapse-btn .font-icon, .nav-collapse-btn .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-sidebar;
+}
+
+.nav-item:hover .font-icon, .nav-item:hover .ikonli-font-icon,
+.nav-group:hover .font-icon, .nav-group:hover .ikonli-font-icon,
+.nav-collapse-btn:hover .font-icon, .nav-collapse-btn:hover .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-sidebar-hover;
+}
+
+.nav-item:pressed .font-icon, .nav-item:pressed .ikonli-font-icon,
+.nav-item:selected .font-icon, .nav-item:selected .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-sidebar-selected;
+}
+
+.sidebar-item-active .font-icon, .sidebar-item-active .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-sidebar-active;
+}
+
+.quick-access-btn .font-icon, .quick-access-btn .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-accent;
+    -fx-icon-size: 22px;
+}
+
+.quick-access-btn:hover .font-icon, .quick-access-btn:hover .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-accent-hover;
+}
+
+.quick-access-btn:pressed .font-icon, .quick-access-btn:pressed .ikonli-font-icon {
+    -fx-icon-color: -fx-icon-on-accent;
+}
+
 .sidebar {
     -fx-background-color: -fx-sidebar-bg;
     -fx-padding: 12;
@@ -91,10 +165,6 @@
 
 .nav-collapse-btn:hover {
     -fx-background-color: -fx-bg-card-alt;
-}
-
-.nav-collapse-btn .font-icon {
-    -fx-icon-color: -fx-text-secondary;
 }
 
 .alert-box {
@@ -251,10 +321,6 @@
     -fx-background-color: transparent;
     -fx-border-color: transparent transparent transparent -fx-accent-primary;
     -fx-border-width: 0 0 0 4;
-}
-
-.titulo-icono {
-    -fx-icon-size: 20px;
 }
 
 .header {
